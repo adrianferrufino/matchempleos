@@ -18,6 +18,8 @@ npm run web
 
 Se abre en http://localhost:8081.
 
+Al instalar, npm avisa de vulnerabilidades: están en herramientas de prueba y compilación, no en la app publicada. No uses `npm audit fix --force`, porque bajaría Expo a una versión antigua y rompería el proyecto.
+
 ### En el teléfono
 
 - **Android:** instala [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent), ejecuta `npm start` y escanea el código QR desde Expo Go. El teléfono y la computadora deben estar en la misma red wifi.
