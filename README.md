@@ -68,6 +68,10 @@ Sirve para la web en esa misma computadora, no para el teléfono. Necesitas [Doc
 
 El correo incluido en Supabase es solo para probar: [2 mensajes por hora y solo a miembros de tu organización](https://supabase.com/docs/guides/auth/auth-smtp). Para crear más cuentas de prueba, apaga **Confirm email** en [Auth Providers](https://supabase.com/dashboard/project/_/auth/providers) y vuelve a encenderlo antes de la beta.
 
+### Al traer una versión nueva
+
+Ejecuta `npm install` y aplica los cambios de la base: `npx supabase migration up` si está en tu computadora, o `npx supabase db push --remote` si está en internet.
+
 ## Pruebas
 
 GitHub las ejecuta todas con cada cambio que llega a `main`.
