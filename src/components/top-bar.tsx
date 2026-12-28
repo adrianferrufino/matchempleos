@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Languages from 'lucide-react-native/icons/languages';
 import LogOut from 'lucide-react-native/icons/log-out';
@@ -15,13 +15,18 @@ export function TopBar({ children }: PropsWithChildren) {
   return <View style={styles.bar}>{children}</View>;
 }
 
-/** Vuelve a la pantalla anterior. Si se entró directo por un enlace, va al inicio. */
+/** Vuelve a la pantalla anterior o, si se entró directo por un enlace, a la indicada. */
+export function goBack(fallback: Href = '/') {
+  if (router.canGoBack()) router.back();
+  else router.replace(fallback);
+}
+
 export function BackButton() {
   const { t } = useLanguage();
   return (
     <Touchable
       aria-label={t('common.back')}
-      onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      onPress={() => goBack()}
       style={styles.back}
     >
       <ArrowLeft color={colors.text} size={24} />

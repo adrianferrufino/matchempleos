@@ -2,7 +2,7 @@
 
 App para web, Android y iOS que conecta a quien busca trabajos de pocos días con quien necesita contratar. El nombre es provisional. El plan completo está en [PLAN.md](PLAN.md).
 
-**Estado: Fase 1 (cuentas y perfiles).** Un profesional o un contratante crea su cuenta, confirma su correo y completa su perfil, en portugués o español. Todavía no hay empleos.
+**Estado: Fase 2 (empleos y match).** Un contratante publica un empleo y la app avisa al momento solo a los profesionales compatibles. Ellos deslizan las tarjetas, y quien publicó ve el perfil de los interesados. Está en portugués y español. Todavía no se puede elegir a uno ni conversar.
 
 ## Abrir la app
 
@@ -62,8 +62,9 @@ Sirve para la web en esa misma computadora, no para el teléfono. Necesitas [Doc
    ```
 
 3. En el panel, abre [URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration). Pon `http://localhost:8081` en **Site URL** y agrega estas **Redirect URLs**: `http://localhost:*/**`, `exp://**` y `matchempleos://**`.
-4. Copia `.env.example` como `.env.local` y pega la URL y la clave publicable, que están en el botón **Connect** del panel. La clave secreta y la contraseña de la base no van en la app.
-5. Reinicia `npm run web`. Si la conexión falla, lo dice al pie de la pantalla de inicio.
+4. En [Realtime Settings](https://supabase.com/dashboard/project/_/realtime/settings), apaga **Allow public access to channels**. La app solo usa canales privados.
+5. Copia `.env.example` como `.env.local` y pega la URL y la clave publicable, que están en el botón **Connect** del panel. La clave secreta y la contraseña de la base no van en la app.
+6. Reinicia `npm run web`. Si la conexión falla, lo dice al pie de la pantalla de inicio.
 
 El correo incluido en Supabase es solo para probar: [2 mensajes por hora y solo a miembros de tu organización](https://supabase.com/docs/guides/auth/auth-smtp). Para crear más cuentas de prueba, apaga **Confirm email** en [Auth Providers](https://supabase.com/dashboard/project/_/auth/providers) y vuelve a encenderlo antes de la beta.
 
@@ -77,7 +78,7 @@ GitHub las ejecuta todas con cada cambio que llega a `main`.
 | `npm run lint` | Errores comunes de código |
 | `npm test` | Lógica y pantallas |
 | `npm run test:web` | La versión web en un navegador, sin servidor. La primera vez: `npx playwright install chromium` |
-| `npm run test:accounts` | Registro, correo, perfil y contraseña de principio a fin. Necesita `npx supabase start` |
+| `npm run test:server` | Cuentas, perfiles, empleos y avisos de principio a fin. Necesita `npx supabase start` |
 | `npm run test:db` | Datos y permisos de la base. Necesita `npx supabase start` |
 
 ## Dónde está cada cosa
@@ -87,7 +88,8 @@ GitHub las ejecuta todas con cada cambio que llega a `main`.
 | `src/app` | Pantallas: cada archivo es una ruta |
 | `src/components` | Piezas de las pantallas. Las reglas de diseño están en [DISENO.md](DISENO.md) |
 | `src/i18n` | Textos en portugués (`pt.ts`) y español (`es.ts`) |
-| `src/lib` | Cuentas, sesión, perfil y conexión con Supabase |
+| `src/lib` | Cuentas, perfiles, empleos, fechas, pagos y conexión con Supabase |
+| `src/testing` | Servidor de mentira para `npm test` |
 | `supabase/migrations` | Cambios de la base, en orden |
 | `supabase/tests` | Pruebas de la base |
 | `e2e`, `e2e-servidor` | Pruebas en navegador, sin y con servidor |
@@ -97,3 +99,5 @@ GitHub las ejecuta todas con cada cambio que llega a `main`.
 ```bash
 npm run types
 ```
+
+**Una vez al año:** agrega con una migración el nuevo salario mínimo por hora a la tabla `minimum_wages`. Está cargado hasta 2027.

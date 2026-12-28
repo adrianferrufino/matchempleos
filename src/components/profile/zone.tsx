@@ -1,56 +1,32 @@
-import MapPin from 'lucide-react-native/icons/map-pin';
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/button';
-import { Field } from '@/components/form';
+import { Choice } from '@/components/choice';
+import { ZonePicker } from '@/components/zone-picker';
 import { useLanguage } from '@/i18n';
 import { fetchDistances, type Zone as ZoneData } from '@/lib/profile';
-import { simplify } from '@/lib/validation';
 import { colors, spacing, text } from '@/theme';
 
-import { Choice } from './choice';
 import type { SectionProps } from './types';
 
 const DISTANCES_KM = [5, 10, 20, 30, 50];
 const NAMED_ZONES = 6;
 
-export function zoneName({ name, state }: ZoneData) {
-  return state === 'DF' ? name : `${name} (${state})`;
-}
-
-/** Encuentra la zona por su nombre o por el de un barrio. "Samambaia Sul" también encuentra Samambaia. */
-function matches({ name, neighborhoods }: ZoneData, search: string) {
-  const zone = simplify(name);
-  return zone.includes(search) || simplify(neighborhoods).includes(search) || search.includes(zone);
-}
-
 function Reach({ zoneId, maxDistanceKm, zones }: { zoneId: string; maxDistanceKm: number; zones: ZoneData[] }) {
   const { t } = useLanguage();
-  const [distances, setDistances] = useState<{ zoneId: string; kmTo: Map<string, number> | null }>();
+  const { data: distances, isError } = useQuery({
+    queryKey: ['distances', zoneId],
+    queryFn: () => fetchDistances(zoneId),
+    staleTime: Infinity,
+  });
 
-  useEffect(() => {
-    let active = true;
-    fetchDistances(zoneId)
-      .then((rows) => new Map(rows.map(({ to_zone, km }) => [to_zone, km ?? Infinity])))
-      .catch((error) => {
-        console.warn('No se pudieron leer las distancias:', error);
-        return null;
-      })
-      .then((kmTo) => {
-        if (active) setDistances({ zoneId, kmTo });
-      });
-    return () => {
-      active = false;
-    };
-  }, [zoneId]);
+  if (isError) return <Text style={text.small}>{t('profile.reachFailed')}</Text>;
+  if (!distances) return null;
 
-  if (distances?.zoneId !== zoneId) return null;
-  const { kmTo } = distances;
-  if (!kmTo) return <Text style={text.small}>{t('profile.reachFailed')}</Text>;
-
-  const kmOf = (zone: ZoneData) => kmTo.get(zone.id) ?? Infinity;
-  const reached = zones.filter((zone) => kmOf(zone) <= maxDistanceKm).sort((a, b) => kmOf(a) - kmOf(b));
+  // Ya vienen de la más cercana a la más lejana.
+  const reached = distances
+    .filter(({ km }) => km !== null && km <= maxDistanceKm)
+    .flatMap(({ to_zone }) => zones.find(({ id }) => id === to_zone)?.name ?? []);
   if (!reached.length) {
     return (
       <Text role="status" style={[text.body, styles.warning]}>
@@ -58,9 +34,9 @@ function Reach({ zoneId, maxDistanceKm, zones }: { zoneId: string; maxDistanceKm
       </Text>
     );
   }
-  const names = reached.slice(0, NAMED_ZONES).map(({ name }) => name);
+  const names = reached.slice(0, NAMED_ZONES);
   const hidden = reached.length - names.length;
-  if (hidden) names.push(t('profile.more', { count: hidden }));
+  if (hidden) names.push(t('common.more', { count: hidden }));
   return (
     <Text role="status" style={text.body}>
       {t('profile.reach', { zones: names.join(', ') })}
@@ -70,53 +46,20 @@ function Reach({ zoneId, maxDistanceKm, zones }: { zoneId: string; maxDistanceKm
 
 export function Zone({ profile, catalog, onChange, problems }: SectionProps) {
   const { t } = useLanguage();
-  const [search, setSearch] = useState('');
-  const chosen = catalog.zones.find(({ id }) => id === profile.zoneId);
-  const [choosing, setChoosing] = useState(!chosen);
   const isWorker = profile.role === 'worker';
-
-  if (choosing || !chosen) {
-    const query = simplify(search.trim());
-    // Un profesional puede vivir en Goiás; los empleos son solo en el Distrito Federal.
-    const found = catalog.zones.filter((zone) => (isWorker || zone.allows_jobs) && matches(zone, query));
-    return (
-      <>
-        <Field
-          label={t('profile.zoneSearch')}
-          value={search}
-          onChangeText={setSearch}
-          autoCorrect={false}
-          problem={problems.zoneId && t(problems.zoneId)}
-        />
-        {found.map((zone) => (
-          <Choice
-            key={zone.id}
-            label={zoneName(zone)}
-            detail={zone.neighborhoods}
-            selected={zone.id === profile.zoneId}
-            onPress={() => {
-              onChange({ zoneId: zone.id });
-              setChoosing(false);
-            }}
-          />
-        ))}
-        {!found.length && (
-          <Text role="status" style={text.body}>
-            {t(isWorker ? 'profile.zoneNotFound' : 'profile.zoneNotFoundEmployer')}
-          </Text>
-        )}
-      </>
-    );
-  }
+  // Un profesional puede vivir en Goiás; los trabajos son solo en el Distrito Federal.
+  const zones = catalog.zones.filter(({ allows_jobs }) => isWorker || allows_jobs);
 
   return (
     <>
-      <View style={styles.chosen}>
-        <MapPin color={colors.primary} size={24} />
-        <Text style={[text.heading, styles.chosenName]}>{zoneName(chosen)}</Text>
-        <Button kind="plain" label={t('profile.zoneChange')} onPress={() => setChoosing(true)} />
-      </View>
-      {isWorker && (
+      <ZonePicker
+        zones={zones}
+        zoneId={profile.zoneId}
+        onChoose={(zoneId) => onChange({ zoneId })}
+        notFound={t(isWorker ? 'profile.zoneNotFound' : 'profile.zoneNotFoundEmployer')}
+        problem={problems.zoneId && t(problems.zoneId)}
+      />
+      {isWorker && profile.zoneId && (
         <View role="group" aria-label={t('profile.distance')} style={styles.distance}>
           <Text role="heading" aria-level={2} style={text.heading}>
             {t('profile.distance')}
@@ -137,7 +80,7 @@ export function Zone({ profile, catalog, onChange, problems }: SectionProps) {
               {t('profile.reachAll')}
             </Text>
           ) : (
-            <Reach zoneId={chosen.id} maxDistanceKm={profile.maxDistanceKm} zones={catalog.zones} />
+            <Reach zoneId={profile.zoneId} maxDistanceKm={profile.maxDistanceKm} zones={catalog.zones} />
           )}
         </View>
       )}
@@ -146,8 +89,6 @@ export function Zone({ profile, catalog, onChange, problems }: SectionProps) {
 }
 
 const styles = StyleSheet.create({
-  chosen: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
-  chosenName: { flex: 1 },
   distance: { gap: spacing.s },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
   warning: { color: colors.warning, fontWeight: '600' },

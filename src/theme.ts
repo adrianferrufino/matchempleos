@@ -1,6 +1,8 @@
 export const colors = {
   background: '#EAF3F1',
   surface: '#FFFFFF',
+  sheet: 'rgba(255, 255, 255, 0.94)', // Formularios y listas: importa más leer que ver el fondo.
+  glassEdge: 'rgba(255, 255, 255, 0.9)',
   text: '#10231B',
   textMuted: '#45564D',
   border: '#74877D',
@@ -11,6 +13,7 @@ export const colors = {
   onPrimaryMuted: '#D3EBE0',
   sky: '#3B8FC2',
   sun: '#F4B942',
+  sunSoft: '#FFF4DA',
   warning: '#7A4F00',
   danger: '#B3261E',
 };

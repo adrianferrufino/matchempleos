@@ -1,0 +1,88 @@
+import { Text } from 'react-native';
+
+import { Button } from '@/components/button';
+import { Panel } from '@/components/form';
+import { Notice, QueryView } from '@/components/query-view';
+import { Screen } from '@/components/screen';
+import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
+import { useLanguage } from '@/i18n';
+import { endOf, useDecide, useOffer, type Offer } from '@/lib/jobs';
+import { text } from '@/theme';
+
+import { AnswerButtons, AnswerProblem } from './answer';
+import { OfferCard } from './offer';
+
+/** Lo que un profesional puede hacer con un trabajo, según cómo está. */
+function OfferActions({ offer, decide }: { offer: Offer; decide: ReturnType<typeof useDecide> }) {
+  const { t } = useLanguage();
+  const { mutate, isPending } = decide;
+  if (!offer.open) return null;
+  if (offer.status === 'interested') {
+    return (
+      <Button
+        kind="plain"
+        label={t('offers.withdraw')}
+        busy={isPending}
+        onPress={() => mutate({ offer, status: 'pending' })}
+      />
+    );
+  }
+  if (!offer.compatible) return null;
+  return (
+    <AnswerButtons
+      busy={isPending}
+      canDismiss={offer.status === 'pending'}
+      onAnswer={(status) => mutate({ offer, status })}
+    />
+  );
+}
+
+export function OfferPage({ id }: { id: string }) {
+  const { t } = useLanguage();
+  const query = useOffer(id);
+  const decide = useDecide();
+
+  const noticeOf = (offer: Offer) => {
+    if (!offer.open) return t(endOf(offer));
+    if (offer.status === 'interested') return t('offers.waiting');
+    return offer.compatible ? null : t('offers.missingText');
+  };
+
+  return (
+    <Screen
+      narrow
+      title={t('job.title')}
+      footer={
+        <>
+          <AnswerProblem error={decide.error} />
+          {query.data && <OfferActions offer={query.data} decide={decide} />}
+        </>
+      }
+    >
+      <TopBar>
+        <BackButton />
+        <LanguageButton />
+      </TopBar>
+      <QueryView query={query}>
+        {(offer) => {
+          if (!offer) return <Notice>{t('job.gone')}</Notice>;
+          const notice = noticeOf(offer);
+          return (
+            <>
+              {notice && <Notice>{notice}</Notice>}
+              <OfferCard offer={offer} headingLevel={1} />
+              {!!offer.employer_about && (
+                <Panel>
+                  <Text role="heading" aria-level={2} style={text.heading}>
+                    {offer.employer_name}
+                  </Text>
+                  <Text style={text.body}>{offer.employer_about}</Text>
+                </Panel>
+              )}
+            </>
+          );
+        }}
+      </QueryView>
+    </Screen>
+  );
+}

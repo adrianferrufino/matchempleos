@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { Constants, type Database } from './database.types';
-import { supabase } from './supabase';
+import type { MinimumWage } from './pay';
+import { server, supabase } from './supabase';
 import { formatDate, parseDate } from './validation';
 
 type Enums = Database['public']['Enums'];
@@ -36,7 +37,7 @@ export type Profile = {
 export type Zone = { id: string; name: string; state: string; allows_jobs: boolean; neighborhoods: string };
 export type Skill = { id: string; name_pt: string; name_es: string };
 export type Trade = Skill & { skills: Skill[] };
-export type Catalog = { zones: Zone[]; trades: Trade[] };
+export type Catalog = { zones: Zone[]; trades: Trade[]; wages: MinimumWage[] };
 
 export function emptyProfile(role: Role): Profile {
   return {
@@ -54,7 +55,7 @@ export function emptyProfile(role: Role): Profile {
 }
 
 export async function fetchCatalog(client: Client): Promise<Catalog> {
-  const [zones, trades] = await Promise.all([
+  const [zones, trades, wages] = await Promise.all([
     client.from('zones').select('id, name, state, allows_jobs, neighborhoods').throwOnError(),
     client
       .from('trades')
@@ -62,8 +63,13 @@ export async function fetchCatalog(client: Client): Promise<Catalog> {
       .order('position')
       .order('position', { referencedTable: 'skills' })
       .throwOnError(),
+    client.from('minimum_wages').select().throwOnError(),
   ]);
-  return { zones: zones.data.sort((a, b) => a.name.localeCompare(b.name, 'pt')), trades: trades.data };
+  return {
+    zones: zones.data.sort((a, b) => a.name.localeCompare(b.name, 'pt')),
+    trades: trades.data,
+    wages: wages.data,
+  };
 }
 
 export async function fetchProfile(client: Client, userId: string): Promise<Profile | null> {
@@ -106,8 +112,7 @@ export async function fetchProfile(client: Client, userId: string): Promise<Prof
 
 /** Kilómetros en línea recta desde una zona hasta cada zona con empleos. */
 export async function fetchDistances(zoneId: string) {
-  if (!supabase) throw new Error('Falta .env.local');
-  const { data } = await supabase
+  const { data } = await server()
     .from('zone_distances')
     .select('to_zone, km')
     .eq('from_zone', zoneId)

@@ -8,7 +8,7 @@ import { bento, colors, spacing, text } from '@/theme';
 
 import { Touchable } from './touchable';
 
-/** Hoja casi opaca: en los formularios importa más leer que ver el fondo. */
+/** Hoja para formularios y avisos. */
 export function Panel({ children }: PropsWithChildren) {
   return <View style={styles.panel}>{children}</View>;
 }
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     gap: spacing.m,
     padding: spacing.l,
     borderRadius: bento.radius,
-    backgroundColor: 'rgba(255, 255, 255, 0.94)',
+    backgroundColor: colors.sheet,
   },
   field: { gap: spacing.xs },
   label: { ...text.body, fontWeight: '600' },

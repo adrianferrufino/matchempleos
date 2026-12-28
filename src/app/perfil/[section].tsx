@@ -1,9 +1,10 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, useLocalSearchParams } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
 
 import { SectionForm } from '@/components/profile/section-form';
 import { LoadingScreen } from '@/components/screen';
+import { goBack } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
 import { pt } from '@/i18n/pt';
 import { saveProfile, type Catalog, type Profile } from '@/lib/profile';
@@ -27,7 +28,7 @@ function Editor({ section, saved, catalog }: { section: Section; saved: Profile;
     const profile = await saveProfile(draft);
     if (!profile) return false;
     setProfile(profile);
-    router.dismissTo('/perfil');
+    goBack('/perfil'); // Se puede llegar desde el perfil o desde un trabajo al que le falta algo.
     return true;
   };
 

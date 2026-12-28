@@ -42,11 +42,11 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Encender solo lo que la app usa de Supabase
-        run: npx supabase start --exclude realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+        run: npx supabase start --exclude storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - run: npm run test:db
       - name: Revisor de seguridad de Supabase
         run: npx supabase issues --type security --severity warning --fail-on warning
       - name: Tipos de la base al día
         run: npm run types && git diff --exit-code src/lib/database.types.ts
       - run: npx playwright install --only-shell chromium
-      - run: npm run test:accounts
+      - run: npm run test:server

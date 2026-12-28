@@ -32,10 +32,11 @@ En la app en portugués propongo usar "Profissional" y "Contratante". "Empregado
 
 **Reglas que propongo** (valores iniciales, se ajustan con datos reales):
 
-- **Compatibilidad.** Primero filtra: habilidades obligatorias, distancia y disponibilidad. Después puntúa de 0 a 100: 70 por nivel y habilidades deseables, 30 por cercanía. El rating se muestra, pero no suma puntos, para no castigar a quien empieza.
+- **Compatibilidad.** Primero filtra: habilidades obligatorias, distancia y disponibilidad. Tener un nivel menos que el pedido alcanza para pasar, pero vale la mitad. Después puntúa de 0 a 100: 70 por habilidades, donde las obligatorias pesan el doble que las deseables, y 30 por cercanía, que llega a 0 a los 50 km. El rating se muestra, pero no suma puntos, para no castigar a quien empieza.
+- **Cambios.** Un empleo publicado no se edita, porque alguien ya pudo interesarse por esas condiciones. Se cierra y se publica uno parecido, que copia todo menos las fechas.
 - **Negociación.** Una a la vez por empleo. Si no hay acuerdo o pasan 24 horas sin respuesta, el empleador puede elegir a otro pretendiente.
 - **Tarifa.** Por hora, por día o por mes, más el monto. Cualquier cambio crea una versión nueva que la otra parte debe aceptar.
-- **Privacidad.** El teléfono y la dirección exacta se muestran solo después del acuerdo.
+- **Privacidad.** El empleador ve un perfil solo si esa persona marcó interés y mientras el empleo está abierto. De quien contrata como persona se ve el primer nombre. El teléfono y la dirección exacta se muestran solo después del acuerdo.
 - **Rating.** De 1 a 5 con comentario. Se publica cuando ambos calificaron o a los 14 días, para evitar represalias.
 
 ## 3. Ajustes a tu idea por ley y por reglas de las tiendas
@@ -46,7 +47,7 @@ En la app en portugués propongo usar "Profissional" y "Contratante". "Empregado
 | Características del empleado | Sin campos de sexo, edad, raza, origen, estado civil, situación familiar ni discapacidad | [Lei 9.029, art. 1](https://www2.camara.leg.br/legin/fed/lei/1995/lei-9029-13-abril-1995-348798-normaatualizada-pl.html) y CLT, art. 373-A |
 | Match automático | Mostrar por qué hay compatibilidad y permitir pedir una revisión | [LGPD, art. 20](https://www2.camara.leg.br/legin/fed/lei/2018/lei-13709-14-agosto-2018-787077-normaatualizada-pl.html) |
 | Estilo Tinder | Se deslizan empleos, no personas. El empleador ve una lista con las habilidades primero | [Apple, regla 1.2](https://developer.apple.com/app-store/review/guidelines/), excluye apps tipo "hot-or-not". Aplicarla aquí es mi interpretación |
-| Monto libre | Aviso si queda bajo el mínimo de 2027: R$ 58,10 por día o R$ 8,30 por hora | [Decreto 13.219/2026](https://atlaspublico.com.br/regulacao/dou/decreto-n-13-219-de-23-de-dezembro-de-2026-1067601). La hora sube a R$ 8,72 el 16 de diciembre de 2027 |
+| Monto libre | Aviso si la hora sale a menos del mínimo: R$ 8,30 en 2027 | [Decreto 13.219/2026](https://atlaspublico.com.br/regulacao/dou/decreto-n-13-219-de-23-de-dezembro-de-2026-1067601). La hora sube a R$ 8,72 el 16 de diciembre de 2027 |
 | Trabajos en casas | Aviso si superan 2 días por semana | Puede configurar empleo doméstico: [LC 150, art. 1](https://www2.camara.leg.br/legin/fed/leicom/2015/leicomplementar-150-1-junho-2015-780907-publicacaooriginal-147120-pl.html) |
 | Registro | Solo mayores de 18, con CPF y fecha de nacimiento verificados | El [ECA Digital, art. 9](https://www2.camara.leg.br/legin/fed/lei/2025/lei-15211-17-setembro-2025-797997-publicacaooriginal-176498-pl.html) prohíbe la autodeclaración de edad en servicios vetados a menores. Un abogado debe confirmar si aplica |
 | Entrar con Google | Ofrecer también Sign in with Apple | Apple, regla 4.8 |
@@ -74,7 +75,7 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 |---|---|
 | Catálogo | `zones`, `trades`, `skills` |
 | Cuentas | `profiles`, `personal_data`, `worker_profiles`, `worker_skills`, `worker_availability`, `employer_profiles` |
-| Empleos | `jobs`, `job_skills`, `matches` (compatible, interesado, descartado, elegido) |
+| Empleos | `jobs`, `job_skills`, `matches` (sin responder, interesado, descartado, elegido), `minimum_wages` |
 | Negociación | `negotiations`, `messages`, `proposals` (con versiones), `agreements` |
 | Confianza | `ratings`, `reports`, `blocks` |
 | Sistema | `notifications`, `push_tokens`, `access_logs`, `settings` |
@@ -85,14 +86,14 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 |---|---|---|
 | 0. Base ✔ | Repositorio, Expo, Supabase, dos idiomas, pruebas automáticas | La app vacía abre en la web y en tu teléfono |
 | 1. Cuentas y perfiles ✔ | Registro, rol, habilidades, zona, disponibilidad | Un empleado y un empleador completan su perfil |
-| 2. Empleos y match | Publicar, compatibilidad, tarjetas para deslizar, avisos internos | Publicar un empleo avisa solo a los compatibles |
+| 2. Empleos y match ✔ | Publicar, compatibilidad, tarjetas para deslizar, avisos internos | Publicar un empleo avisa solo a los compatibles |
 | 3. Negociación | Pretendientes, elección, chat, propuestas, acuerdo | Dos cuentas cierran un acuerdo de principio a fin |
-| 4. Confianza | Rating, reportar, bloquear, borrar cuenta, verificación, push y correo | Se cumplen todos los ajustes de la sección 3 |
+| 4. Confianza | Rating, reportar, bloquear, borrar cuenta, verificación, push y correo, pedir revisión de un match, límites contra el abuso al publicar | Se cumplen todos los ajustes de la sección 3 |
 | 5. Beta cerrada | Brasília y los 3 rubros, revisión legal, correo propio, pruebas de las tiendas | Hay acuerdos reales y visto bueno legal |
 | 6. Lanzamiento | Web, Google Play y App Store | Está publicada en los tres |
 
 - **Pruebas.** Cada fase incluye pruebas automáticas de permisos, compatibilidad y negociación. Yo pruebo la versión web; en teléfonos reales la pruebas tú con una versión instalable.
-- **Lo que falta de la fase 1.** Probarla en un teléfono real y con tu proyecto de Supabase. El CPF se pide en la fase 4 y el teléfono en la fase 3, cuando hagan falta.
+- **Lo que falta de las fases 1 y 2.** Probarlas en un teléfono real y con tu proyecto de Supabase. El CPF se pide en la fase 4 y el teléfono en la fase 3, cuando hagan falta.
 - **Antes de la beta.** Pedir a alguien nativo que revise los textos en portugués, contratar el servicio de correo, traducir los correos, exigir la confirmación y quitar `exp://` y `localhost` de las direcciones permitidas en Supabase.
 - **Tiempos.** Estimo unas horas de trabajo mío para las fases 0 a 4; es una estimación, no un compromiso. El calendario lo marcan tus revisiones, el abogado y las tiendas.
 - **Google Play.** Con una cuenta personal nueva hacen falta [12 testers durante 14 días seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de publicar.

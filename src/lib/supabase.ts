@@ -24,6 +24,12 @@ export const supabase =
       })
     : null;
 
+/** Para lo que solo se usa con la cuenta abierta: ahí siempre hay servidor. */
+export function server() {
+  if (!supabase) throw new Error('Falta .env.local');
+  return supabase;
+}
+
 if (supabase && Platform.OS !== 'web') {
   const { auth } = supabase;
   AppState.addEventListener('change', (state) => {

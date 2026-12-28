@@ -9,7 +9,7 @@ import { useBackdrop } from './screen';
 import { Touchable, type TouchableProps } from './touchable';
 
 /** Vidrio esmerilado: desenfoca el fondo y lo aclara para que el texto se lea siempre. */
-function Glass() {
+export function Glass() {
   const solid = useSolidSurfaces();
   const backdrop = useBackdrop();
   if (solid) return <View style={[styles.behind, styles.solid]} />;
@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   },
   tall: { minHeight: bento.row * 2 + bento.gap },
   main: { backgroundColor: colors.primary },
-  edge: { borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.9)' },
+  edge: { borderWidth: 1, borderColor: colors.glassEdge },
   // Sin el orden negativo, en la web taparía los íconos.
   behind: { ...StyleSheet.absoluteFill, zIndex: -1 },
   glass: { borderRadius: bento.radius, overflow: 'hidden' },

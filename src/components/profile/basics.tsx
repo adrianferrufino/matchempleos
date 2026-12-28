@@ -1,12 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Choice } from '@/components/choice';
 import { Field } from '@/components/form';
 import { useLanguage } from '@/i18n';
 import { employerKinds } from '@/lib/profile';
 import { formatDate } from '@/lib/validation';
 import { spacing, text } from '@/theme';
 
-import { Choice } from './choice';
 import type { SectionProps } from './types';
 
 export function Basics({ profile, onChange, problems }: SectionProps) {

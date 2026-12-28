@@ -14,12 +14,13 @@
     "lint": "expo lint",
     "test": "jest",
     "test:web": "playwright test",
-    "test:accounts": "playwright test --config playwright.servidor.config.ts",
+    "test:server": "playwright test --config playwright.servidor.config.ts",
     "test:db": "supabase test db",
     "types": "supabase gen types --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
+    "@tanstack/react-query": "^5.109.0",
     "expo": "~58.1.5",
     "expo-blur": "~58.0.7",
     "expo-constants": "~58.0.16",
@@ -36,10 +37,13 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0",
-    "react-native-web": "~0.21.4"
+    "react-native-web": "~0.21.4",
+    "react-native-worklets": "0.13.3"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
@@ -55,7 +59,9 @@
   },
   "jest": {
     "preset": "jest-expo",
+    "resolver": "react-native-reanimated/jest/resolver",
     "setupFiles": [
+      "react-native-gesture-handler/jestSetup.js",
       "./jest.setup.ts"
     ],
     "testTimeout": 30000,

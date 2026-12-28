@@ -13,7 +13,7 @@ export function Touchable({ href, style, ...props }: TouchableProps) {
   const [pressed, setPressed] = useState(false);
   const area = (
     <Pressable
-      role={href ? undefined : 'button'}
+      role={href ? 'link' : 'button'}
       onPressIn={() => setPressed(true)}
       onPressOut={() => setPressed(false)}
       style={StyleSheet.flatten([style, pressed && styles.pressed])}

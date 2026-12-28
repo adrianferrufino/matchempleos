@@ -76,13 +76,19 @@ export function Backdrop() {
 export function HeroShapes() {
   return (
     <View style={styles.hero}>
-      <Svg width="100%" height="100%" viewBox="0 0 1 3" preserveAspectRatio="xMaxYMin slice" aria-hidden>
-        <Shapes shapes={hero} />
-      </Svg>
+      <View style={styles.heroText} />
+      <View style={styles.heroShapes}>
+        <Svg width="100%" height="100%" viewBox="0 0 1 3" preserveAspectRatio="xMaxYMin slice" aria-hidden>
+          <Shapes shapes={hero} />
+        </Svg>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { position: 'absolute', top: 0, right: 0, bottom: 0, width: '24%' },
+  // Si el mosaico es muy angosto, las formas no caben al lado del texto: pasan abajo y quedan recortadas.
+  hero: { ...StyleSheet.absoluteFill, flexDirection: 'row', flexWrap: 'wrap', overflow: 'hidden' },
+  heroText: { flexGrow: 1, flexBasis: 200, height: '100%' },
+  heroShapes: { width: '24%', height: '100%' },
 });

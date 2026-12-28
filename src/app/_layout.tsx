@@ -1,10 +1,14 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useLanguage } from '@/i18n';
+import { useLiveUpdates } from '@/lib/jobs';
+import { queryClient } from '@/lib/query';
 import { SessionProvider, useSession } from '@/lib/session';
 
 SplashScreen.preventAutoHideAsync();
@@ -14,12 +18,14 @@ const homes = {
   signedOut: 'index',
   failed: 'sem-conexao',
   needsProfile: 'cadastro',
-  ready: 'perfil/index',
+  ready: '(abas)',
 };
 
 function Navigator() {
   const { language } = useLanguage();
-  const { status } = useSession().session;
+  const { session } = useSession();
+  const { status } = session;
+  useLiveUpdates(session.status === 'ready' ? session.userId : null);
 
   useEffect(() => {
     // Los lectores de pantalla y el traductor del navegador se guían por este atributo.
@@ -46,8 +52,11 @@ function Navigator() {
         <Stack.Screen name="cadastro" />
       </Stack.Protected>
       <Stack.Protected {...protect('ready')}>
-        <Stack.Screen name="perfil/index" />
+        <Stack.Screen name="(abas)" />
         <Stack.Screen name="perfil/[section]" />
+        <Stack.Screen name="trabalho" />
+        <Stack.Screen name="profissional" />
+        <Stack.Screen name="publicar" />
       </Stack.Protected>
       <Stack.Protected {...protect('failed')}>
         <Stack.Screen name="sem-conexao" />
@@ -58,9 +67,13 @@ function Navigator() {
 
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <StatusBar style="dark" />
-      <Navigator />
-    </SessionProvider>
+    <GestureHandlerRootView>
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>
+          <StatusBar style="dark" />
+          <Navigator />
+        </SessionProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }

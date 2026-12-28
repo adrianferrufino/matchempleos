@@ -1,12 +1,11 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import { SUPABASE_KEY, SUPABASE_URL } from './e2e-servidor/api';
+
 const baseURL = 'http://localhost:4175';
 
-// Necesita `npx supabase start`. La dirección y la clave son las mismas en toda instalación local de Supabase.
-const env = {
-  EXPO_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
-  EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH',
-};
+// Necesita `npx supabase start`.
+const env = { EXPO_PUBLIC_SUPABASE_URL: SUPABASE_URL, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: SUPABASE_KEY };
 
 export default defineConfig({
   testDir: 'e2e-servidor',

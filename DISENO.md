@@ -25,12 +25,25 @@ Las medidas viven en `src/theme.ts` y los mosaicos en `src/components/bento.tsx`
 | Regla | Aquí |
 |---|---|
 | Necesita algo detrás | Un fondo de azulejos geométricos, propio, que recuerda a los de Brasília |
-| Con moderación | Solo los mosaicos. El principal es verde liso y los formularios son casi opacos |
+| Con moderación | Solo los mosaicos y la barra de pestañas. El mosaico principal es verde liso y los formularios son casi opacos |
 | El texto se lee sobre cualquier parte del fondo | Contraste de 4,5:1, o de 3:1 en letra grande e íconos. Se mide sobre la imagen, no sobre el color teórico |
 | Más desenfoque es mejor que menos | Desenfoque alto, fondo aclarado y borde blanco fino |
 | Respetar a quien pide menos transparencia o más contraste | `useSolidSurfaces` cambia el vidrio por blanco liso |
 
 En Android 11 o anterior no hay desenfoque: queda solo el fondo aclarado.
+
+## Tarjetas y listas
+
+| Regla | Aquí |
+|---|---|
+| Se deslizan empleos, nunca personas | Los interesados llegan en una lista, con las habilidades antes que el nombre |
+| Todo gesto tiene su botón | "Agora não" y "Tenho interesse" hacen lo mismo que deslizar |
+| Nada cambia bajo el dedo | Si llega un empleo mejor, espera debajo de la tarjeta que se está mirando |
+| Lo que se responde se puede deshacer | "Desfazer" aparece después de cada respuesta |
+| Se dice por qué combina | Cada requisito lleva su resultado. Si falta algo del perfil, al tocarlo se corrige |
+| El color nunca va solo | Todo estado tiene además un ícono o un texto |
+| Las listas largas no son de vidrio | Desenfocar decenas de filas sería lento: son casi opacas |
+| Tres pestañas, siempre a la vista | Abajo en el teléfono y arriba en pantallas anchas |
 
 ## Textos
 

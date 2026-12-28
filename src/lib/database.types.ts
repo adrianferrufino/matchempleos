@@ -43,6 +43,154 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"job_skills": {
+                  Row: {
+                    "job_id": string,"level": Database["public"]['Enums']["skill_level"],"required": boolean,"skill_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "job_id": string,"level": Database["public"]['Enums']["skill_level"],"required": boolean,"skill_id": string
+                  }
+                  Update: {
+                    "job_id"?: string,"level"?: Database["public"]['Enums']["skill_level"],"required"?: boolean,"skill_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_skills_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_skills_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_skills_skill_id_fkey"
+      columns: ["skill_id"]
+isOneToOne: false
+      referencedRelation: "skills"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"jobs": {
+                  Row: {
+                    "begins_at": string,"closed_at": string | null,"created_at": string,"details": string,"employer_id": string,"ends_at": string,"ends_on": string,"id": string,"notified_count": number,"pay_cents": number,"pay_unit": Database["public"]['Enums']["pay_unit"],"slots": (string)[],"starts_at": string,"starts_on": string,"weekdays": (number)[],"zone_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "begins_at"?: never,"closed_at"?: string | null,"created_at"?: string,"details"?: string,"employer_id": string,"ends_at": string,"ends_on": string,"id": string,"notified_count"?: number,"pay_cents": number,"pay_unit": Database["public"]['Enums']["pay_unit"],"slots"?: never,"starts_at": string,"starts_on": string,"weekdays": (number)[],"zone_id": string
+                  }
+                  Update: {
+                    "begins_at"?: never,"closed_at"?: string | null,"created_at"?: string,"details"?: string,"employer_id"?: string,"ends_at"?: string,"ends_on"?: string,"id"?: string,"notified_count"?: number,"pay_cents"?: number,"pay_unit"?: Database["public"]['Enums']["pay_unit"],"slots"?: never,"starts_at"?: string,"starts_on"?: string,"weekdays"?: (number)[],"zone_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "jobs_employer_id_fkey"
+      columns: ["employer_id"]
+isOneToOne: false
+      referencedRelation: "employer_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "jobs_zone_id_fkey"
+      columns: ["zone_id"]
+isOneToOne: false
+      referencedRelation: "zone_distances"
+      referencedColumns: ["from_zone"]
+    },{
+      foreignKeyName: "jobs_zone_id_fkey"
+      columns: ["zone_id"]
+isOneToOne: false
+      referencedRelation: "zone_distances"
+      referencedColumns: ["to_zone"]
+    },{
+      foreignKeyName: "jobs_zone_id_fkey"
+      columns: ["zone_id"]
+isOneToOne: false
+      referencedRelation: "zones"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"matches": {
+                  Row: {
+                    "decided_at": string | null,"employer_id": string,"job_id": string,"status": Database["public"]['Enums']["match_status"],"worker_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "decided_at"?: string | null,"employer_id": string,"job_id": string,"status"?: Database["public"]['Enums']["match_status"],"worker_id": string
+                  }
+                  Update: {
+                    "decided_at"?: string | null,"employer_id"?: string,"job_id"?: string,"status"?: Database["public"]['Enums']["match_status"],"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "matches_job_id_employer_id_fkey"
+      columns: ["job_id","employer_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id","employer_id"]
+    },{
+      foreignKeyName: "matches_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "worker_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"minimum_wages": {
+                  Row: {
+                    "hour_cents": number,"valid_from": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "hour_cents": number,"valid_from": string
+                  }
+                  Update: {
+                    "hour_cents"?: number,"valid_from"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"notifications": {
+                  Row: {
+                    "count": number,"created_at": string,"id": number,"job_id": string,"kind": Database["public"]['Enums']["notification_kind"],"read_at": string | null,"user_id": string,"worker_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count"?: number,"created_at"?: string,"id"?: never,"job_id": string,"kind": Database["public"]['Enums']["notification_kind"],"read_at"?: string | null,"user_id": string,"worker_id"?: string | null
+                  }
+                  Update: {
+                    "count"?: number,"created_at"?: string,"id"?: never,"job_id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"read_at"?: string | null,"user_id"?: string,"worker_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "worker_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
                 },"personal_data": {
                   Row: {
                     "birth_date": string,"user_id": string
@@ -212,7 +360,47 @@ isOneToOne: false
                 }
           }
           Views: {
-            "zone_distances": {
+            "applicants": {
+                  Row: {
+                    "decided_at": string | null,"job_id": string,"km": number | null,"score": number | null,"worker_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "matches_worker_id_fkey"
+      columns: ["worker_id"]
+isOneToOne: false
+      referencedRelation: "worker_profiles"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"offers": {
+                  Row: {
+                    "begins_at": string,"compatible": boolean | null,"decided_at": string | null,"details": string,"employer_about": string,"employer_kind": Database["public"]['Enums']["employer_kind"],"employer_name": string | null,"ends_at": string,"ends_on": string,"id": string,"km": number | null,"missing_skills": (string)[],"missing_slots": (string)[],"open": boolean | null,"pay_cents": number,"pay_unit": Database["public"]['Enums']["pay_unit"],"score": number | null,"starts_at": string,"starts_on": string,"status": Database["public"]['Enums']["match_status"],"too_far": boolean,"weekdays": (number)[],"zone_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "jobs_zone_id_fkey"
+      columns: ["zone_id"]
+isOneToOne: false
+      referencedRelation: "zone_distances"
+      referencedColumns: ["from_zone"]
+    },{
+      foreignKeyName: "jobs_zone_id_fkey"
+      columns: ["zone_id"]
+isOneToOne: false
+      referencedRelation: "zone_distances"
+      referencedColumns: ["to_zone"]
+    },{
+      foreignKeyName: "jobs_zone_id_fkey"
+      columns: ["zone_id"]
+isOneToOne: false
+      referencedRelation: "zones"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"zone_distances": {
                   Row: {
                     "from_zone": string,"km": number | null,"to_zone": string
                   }
@@ -223,8 +411,17 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "ping":
+            "close_job":
+{ Args: { "p_job_id": string }; Returns: undefined
+                           },
+"decide":
+{ Args: { "p_job_id": string,"p_status": Database["public"]['Enums']["match_status"] }; Returns: undefined
+                           },
+"ping":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"publish_job":
+{ Args: { "p_details"?: string,"p_ends_at": string,"p_ends_on": string,"p_id": string,"p_pay_cents": number,"p_pay_unit": Database["public"]['Enums']["pay_unit"],"p_skills": Json,"p_starts_at": string,"p_starts_on": string,"p_weekdays": (number)[],"p_zone_id": string }; Returns: undefined
                            },
 "save_employer_profile":
 { Args: { "p_about"?: string,"p_birth_date": string,"p_company_name"?: string,"p_full_name": string,"p_kind": Database["public"]['Enums']["employer_kind"],"p_zone_id": string }; Returns: undefined
@@ -234,7 +431,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "day_shift": "morning"|"afternoon"|"night","employer_kind": "person"|"company","skill_level": "basic"|"intermediate"|"advanced","user_role": "worker"|"employer"
+            "day_shift": "morning"|"afternoon"|"night","employer_kind": "person"|"company","match_status": "pending"|"interested"|"dismissed","notification_kind": "new_job"|"workers_found"|"interest"|"job_closed","pay_unit": "hour"|"day"|"month","skill_level": "basic"|"intermediate"|"advanced","user_role": "worker"|"employer"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -350,7 +547,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "day_shift": ["morning", "afternoon", "night"],"employer_kind": ["person", "company"],"skill_level": ["basic", "intermediate", "advanced"],"user_role": ["worker", "employer"]
+            "day_shift": ["morning", "afternoon", "night"],"employer_kind": ["person", "company"],"match_status": ["pending", "interested", "dismissed"],"notification_kind": ["new_job", "workers_found", "interest", "job_closed"],"pay_unit": ["hour", "day", "month"],"skill_level": ["basic", "intermediate", "advanced"],"user_role": ["worker", "employer"]
           }
         }
 } as const

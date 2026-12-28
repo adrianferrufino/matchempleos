@@ -1,14 +1,10 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
+import { newEmail, PASSWORD } from './api';
+import { follow, link, press, signIn, title } from './app';
 import { lastLink } from './correo';
 
-const PASSWORD = 'uma-senha-boa';
-
 test.use({ locale: 'pt-BR' });
-
-const press = (page: Page, name: string | RegExp) => page.getByRole('button', { name, exact: true }).click();
-const title = (page: Page, name: string) => expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
-const newEmail = () => `${crypto.randomUUID()}@exemplo.com`;
 
 async function signUp(page: Page, email: string) {
   await page.goto('/criar-conta');
@@ -16,12 +12,6 @@ async function signUp(page: Page, email: string) {
   await page.getByLabel('Nova senha', { exact: true }).fill(PASSWORD);
   await press(page, 'Criar conta');
   await title(page, 'Confirme seu e-mail');
-}
-
-async function signIn(page: Page, email: string, password = PASSWORD) {
-  await page.getByLabel('E-mail').fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await press(page, 'Entrar');
 }
 
 /** Deja una cuenta confirmada y la pantalla esperando que la persona diga que ya confirmó. */
@@ -69,7 +59,7 @@ test('un profesional se registra, completa su perfil, lo edita y vuelve a entrar
   await press(page, '5 km');
   await expect(page.getByRole('status')).toContainText('Nenhuma região do Distrito Federal fica a essa distância.');
   await press(page, '30 km');
-  await expect(page.getByRole('status')).toContainText('Você veria empregos em: Santa Maria');
+  await expect(page.getByRole('status')).toContainText('Você veria trabalhos em: Santa Maria');
   await press(page, 'Continuar');
 
   await title(page, 'Quando você pode trabalhar?');
@@ -77,24 +67,27 @@ test('un profesional se registra, completa su perfil, lo edita y vuelve a entrar
   await press(page, 'Domingo, Manhã');
   await press(page, 'Concluir');
 
+  await title(page, 'Trabalhos');
+  await follow(page, 'Perfil');
   await title(page, 'Ana Beatriz Souza');
-  await expect(page.getByRole('link', { name: /Habilidades/ })).toContainText('PinturaAvançado');
-  await expect(page.getByRole('link', { name: /Região/ })).toContainText('Luziânia (GO)até 30 km');
-  await expect(page.getByRole('link', { name: /Horários/ })).toContainText('6 turnos por semana');
+  await expect(link(page, /Habilidades/)).toContainText('PinturaAvançado');
+  await expect(link(page, /Região/)).toContainText('Luziânia (GO)até 30 km');
+  await expect(link(page, /Horários/)).toContainText('6 turnos por semana');
 
-  await page.getByRole('link', { name: /Região/ }).click();
+  await follow(page, /Região/);
   await press(page, 'Trocar');
   await page.getByLabel('Buscar região').fill('Asa Sul');
   await press(page, /^Plano Piloto/);
   await press(page, 'Todo o DF');
   await press(page, 'Salvar');
-  await expect(page.getByRole('link', { name: /Região/ })).toContainText('Plano PilotoTodo o DF');
+  await expect(link(page, /Região/)).toContainText('Plano PilotoTodo o DF');
 
   await press(page, 'Sair');
-  await page.getByRole('link', { name: 'Já tenho conta' }).click();
+  await follow(page, 'Já tenho conta');
   await signIn(page, email);
-  await title(page, 'Ana Beatriz Souza');
-  await expect(page.getByRole('link', { name: /Região/ })).toContainText('Plano PilotoTodo o DF');
+  await title(page, 'Trabalhos');
+  await follow(page, 'Perfil');
+  await expect(link(page, /Região/)).toContainText('Plano PilotoTodo o DF');
 });
 
 test('una empresa completa su perfil y solo puede elegir zonas con empleos', async ({ page, request }) => {
@@ -118,14 +111,15 @@ test('una empresa completa su perfil y solo puede elegir zonas con empleos', asy
   await press(page, 'Gama');
   await press(page, 'Concluir');
 
-  await title(page, 'Buffet Ipê');
-  await expect(page.getByRole('link', { name: /Região/ })).toContainText('Gama');
-
-  // Con la sesión abierta, la entrada y el registro llevan al perfil, también al recargar.
-  for (const path of ['/', '/entrar', '/cadastro', '/perfil/habilidades']) {
+  // Con la sesión abierta, la entrada y el registro llevan a los trabajos, también al recargar.
+  for (const path of ['/cadastro', '/', '/entrar']) {
+    await title(page, 'Trabalhos');
     await page.goto(path);
-    await title(page, 'Buffet Ipê');
   }
+  await title(page, 'Trabalhos');
+  await page.goto('/perfil/habilidades'); // Los contratantes no tienen.
+  await title(page, 'Buffet Ipê');
+  await expect(link(page, /Região/)).toContainText('Gama');
   await press(page, 'Sair');
   await page.goto('/perfil');
   await expect(page.getByRole('link', { name: 'Criar conta', exact: true })).toBeVisible();

@@ -1,13 +1,13 @@
 import Check from 'lucide-react-native/icons/check';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { selectedState } from '@/components/choice';
 import { ProblemText } from '@/components/form';
 import { Touchable } from '@/components/touchable';
 import { useLanguage } from '@/i18n';
 import { shifts, weekdays, type Slot } from '@/lib/profile';
 import { bento, colors, spacing, text } from '@/theme';
 
-import { selectedState } from './choice';
 import type { SectionProps } from './types';
 
 export function Availability({ profile: { availability }, onChange, problems }: SectionProps) {

@@ -1,7 +1,7 @@
 import Check from 'lucide-react-native/icons/check';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 
-import { Touchable } from '@/components/touchable';
+import { Touchable } from './touchable';
 import { bento, colors, spacing, text } from '@/theme';
 
 type ChoiceProps = {
@@ -31,6 +31,7 @@ export function Choice({ label, detail, selected, onPress }: ChoiceProps) {
 
 const styles = StyleSheet.create({
   choice: {
+    maxWidth: '100%',
     minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
