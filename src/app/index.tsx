@@ -1,82 +1,115 @@
 import Constants from 'expo-constants';
 import type { Metadata } from 'expo-router/server';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import BrushCleaning from 'lucide-react-native/icons/brush-cleaning';
+import Hammer from 'lucide-react-native/icons/hammer';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import User from 'lucide-react-native/icons/user';
+import Utensils from 'lucide-react-native/icons/utensils';
+import type { ComponentType } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { setLanguage, useLanguage } from '@/i18n';
+import { Bento, Half, Row, Tile } from '@/components/bento';
+import { Button } from '@/components/button';
+import { HeroShapes } from '@/components/mosaic';
+import { Screen } from '@/components/screen';
+import { LanguageButton, TopBar } from '@/components/top-bar';
+import { useLanguage } from '@/i18n';
 import { pt } from '@/i18n/pt';
-import { useServerStatus, type ServerStatus } from '@/lib/use-server-status';
-import { colors, spacing } from '@/theme';
+import { useServerStatus } from '@/lib/use-server-status';
+import { bento, colors, spacing, text } from '@/theme';
 
 // El nombre es provisional y vive solo en app.json.
 const appName = Constants.expoConfig?.name ?? '';
-
-const statusColors: Record<ServerStatus, string> = {
-  checking: colors.textMuted,
-  connected: colors.primary,
-  failed: colors.danger,
-  notConfigured: colors.warning,
-};
 
 export function generateMetadata(): Metadata {
   return { title: appName, description: pt.home.tagline };
 }
 
+type Icon = ComponentType<{ color: string; size: number }>;
+
+function Topic({ icon: TopicIcon, label }: { icon: Icon; label: string }) {
+  return (
+    <Tile>
+      <TopicIcon color={colors.primary} size={28} />
+      <Text style={text.heading}>{label}</Text>
+    </Tile>
+  );
+}
+
+function Side({ icon: SideIcon, title, children }: { icon: Icon; title: string; children: string }) {
+  return (
+    <Half>
+      <Tile href="/criar-conta" style={styles.side}>
+        <SideIcon color={colors.primary} size={28} />
+        <View style={styles.sideText}>
+          <Text role="heading" aria-level={2} style={text.heading}>
+            {title}
+          </Text>
+          <Text style={text.small}>{children}</Text>
+        </View>
+      </Tile>
+    </Half>
+  );
+}
+
 export default function HomeScreen() {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const status = useServerStatus();
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text role="heading" style={styles.title}>
+    <Screen title={appName}>
+      <TopBar>
+        <Text role="heading" aria-level={1} style={text.heading}>
           {appName}
         </Text>
-        <Text style={styles.tagline}>{t('home.tagline')}</Text>
-        <Text style={styles.note}>{t('home.stage')}</Text>
+        <LanguageButton />
+      </TopBar>
 
-        <Pressable
-          role="button"
-          onPress={() => setLanguage(language === 'pt' ? 'es' : 'pt')}
-          style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
-        >
-          <Text style={styles.buttonText}>{t('home.switchLanguage')}</Text>
-        </Pressable>
-
-        <View style={styles.status}>
-          <View style={[styles.dot, { backgroundColor: statusColors[status] }]} />
-          <Text style={styles.note}>{t(`server.${status}`)}</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+      <View style={styles.center}>
+        <Bento>
+          <Half>
+            <Tile main rows={2} style={styles.hero}>
+              <HeroShapes />
+              <Text style={styles.tagline}>{t('home.tagline')}</Text>
+              <View style={styles.actions}>
+                <Button kind="light" label={t('auth.signUp')} href="/criar-conta" />
+                <Button kind="ghost" label={t('auth.haveAccount')} href="/entrar" />
+              </View>
+            </Tile>
+          </Half>
+          <Half>
+            <Row>
+              <Topic icon={BrushCleaning} label={t('home.cleaning')} />
+              <Topic icon={Utensils} label={t('home.events')} />
+            </Row>
+            <Row>
+              <Topic icon={Hammer} label={t('home.works')} />
+              <Topic icon={MapPin} label={t('home.region')} />
+            </Row>
+          </Half>
+          <Side icon={User} title={t('home.forWorkers')}>
+            {t('home.forWorkersText')}
+          </Side>
+          <Side icon={Briefcase} title={t('home.forEmployers')}>
+            {t('home.forEmployersText')}
+          </Side>
+        </Bento>
+        <Text style={text.small}>{t('home.stage')}</Text>
+        {(status === 'failed' || status === 'notConfigured') && (
+          <Text style={[text.small, styles.warning]}>{t(`server.${status}`)}</Text>
+        )}
+      </View>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: 480,
-    padding: spacing.l,
-    gap: spacing.m,
-  },
-  title: { color: colors.text, fontSize: 36, fontWeight: '700' },
-  tagline: { color: colors.text, fontSize: 20, lineHeight: 28 },
-  note: { flexShrink: 1, color: colors.textMuted, fontSize: 16, lineHeight: 24 },
-  button: {
-    minHeight: 48,
-    marginTop: spacing.s,
-    paddingHorizontal: spacing.l,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 12,
-    backgroundColor: colors.primary,
-  },
-  buttonPressed: { opacity: 0.8 },
-  buttonText: { color: colors.onPrimary, fontSize: 16, fontWeight: '600' },
-  status: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  center: { flexGrow: 1, justifyContent: 'center', gap: bento.gap },
+  hero: { padding: spacing.l, gap: spacing.l },
+  tagline: { ...text.title, width: '78%', color: colors.onPrimary },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s },
+  side: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: spacing.m },
+  sideText: { flex: 1, gap: spacing.xs },
+  warning: { color: colors.warning },
 });

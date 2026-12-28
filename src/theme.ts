@@ -1,11 +1,29 @@
 export const colors = {
-  background: '#F6F8F6',
-  text: '#14211B',
-  textMuted: '#55635C',
+  background: '#EAF3F1',
+  surface: '#FFFFFF',
+  text: '#10231B',
+  textMuted: '#45564D',
+  border: '#74877D',
   primary: '#0B6E4F',
+  primaryDark: '#06402E',
+  primarySoft: '#DCEFE6',
   onPrimary: '#FFFFFF',
-  warning: '#8A5A00',
+  onPrimaryMuted: '#D3EBE0',
+  sky: '#3B8FC2',
+  sun: '#F4B942',
+  warning: '#7A4F00',
   danger: '#B3261E',
 };
 
-export const spacing = { s: 8, m: 16, l: 24, xl: 40 };
+export const spacing = { xs: 4, s: 8, m: 16, l: 24, xl: 40 };
+
+/** Medidas de los mosaicos. Las reglas están en DISENO.md. */
+export const bento = { row: 104, gap: 12, radius: 24, padding: 16, innerRadius: 8 };
+
+export const text = {
+  display: { color: colors.text, fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.5 },
+  title: { color: colors.text, fontSize: 26, lineHeight: 32, fontWeight: '700', letterSpacing: -0.3 },
+  heading: { color: colors.text, fontSize: 16, lineHeight: 21, fontWeight: '700' },
+  body: { color: colors.text, fontSize: 16, lineHeight: 24 },
+  small: { color: colors.textMuted, fontSize: 14, lineHeight: 20 },
+} as const;

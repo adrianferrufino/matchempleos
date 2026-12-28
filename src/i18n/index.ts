@@ -9,8 +9,9 @@ import { pt, type Translations } from './pt';
 
 export type Language = 'pt' | 'es';
 
+type Plural = { one: string; other: string };
 type KeyPath<T> = {
-  [K in keyof T & string]: T[K] extends string ? K : `${K}.${KeyPath<T[K]>}`;
+  [K in keyof T & string]: T[K] extends string | Plural ? K : `${K}.${KeyPath<T[K]>}`;
 }[keyof T & string];
 export type TranslationKey = KeyPath<Translations>;
 

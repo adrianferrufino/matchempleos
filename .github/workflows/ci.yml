@@ -31,7 +31,7 @@ jobs:
       - name: Compilar Android e iOS
         run: npx expo export --platform android --platform ios
 
-  base-de-datos:
+  servidor:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,7 +41,12 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx supabase db start
+      - name: Encender solo lo que la app usa de Supabase
+        run: npx supabase start --exclude realtime,storage-api,imgproxy,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - run: npm run test:db
       - name: Revisor de seguridad de Supabase
         run: npx supabase issues --type security --severity warning --fail-on warning
+      - name: Tipos de la base al día
+        run: npm run types && git diff --exit-code src/lib/database.types.ts
+      - run: npx playwright install --only-shell chromium
+      - run: npm run test:accounts

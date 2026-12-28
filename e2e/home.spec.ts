@@ -26,6 +26,17 @@ test.describe('navegador en portugués', () => {
 
     await page.reload();
     await expect(page.getByText(/^Trabajos de pocos días/)).toBeVisible();
+
+    await page.getByRole('link', { name: 'Crear cuenta', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Crear cuenta' })).toBeVisible();
+    await expect(page).toHaveTitle('Crear cuenta');
+    expect(problems).toEqual([]);
+  });
+
+  test('explica por qué no sirve un enlace vencido', async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto('/entrar?error=access_denied&error_code=otp_expired');
+    await expect(page.getByRole('alert')).toHaveText('Esse link venceu ou já foi usado.');
     expect(problems).toEqual([]);
   });
 });

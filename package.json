@@ -14,12 +14,16 @@
     "lint": "expo lint",
     "test": "jest",
     "test:web": "playwright test",
-    "test:db": "supabase test db"
+    "test:accounts": "playwright test --config playwright.servidor.config.ts",
+    "test:db": "supabase test db",
+    "types": "supabase gen types --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",
     "expo": "~58.1.5",
+    "expo-blur": "~58.0.7",
     "expo-constants": "~58.0.16",
+    "expo-crypto": "~58.0.9",
     "expo-linking": "~58.0.18",
     "expo-localization": "~58.0.5",
     "expo-router": "~58.1.2",
@@ -28,11 +32,13 @@
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
     "i18n-js": "^4.5.4",
+    "lucide-react-native": "^1.96.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.4"
   },
   "devDependencies": {
@@ -52,9 +58,13 @@
     "setupFiles": [
       "./jest.setup.ts"
     ],
+    "moduleNameMapper": {
+      "^lucide-react-native/icons/(.*)$": "<rootDir>/node_modules/lucide-react-native/dist/cjs/icons/$1.js"
+    },
     "testPathIgnorePatterns": [
       "/node_modules/",
-      "/e2e/"
+      "/e2e/",
+      "/e2e-servidor/"
     ]
   }
 }

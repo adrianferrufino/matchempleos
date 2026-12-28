@@ -9,6 +9,10 @@ Una app para web, Android y iOS que conecta a quien busca trabajo con quien nece
 | Tema | Decisión |
 |---|---|
 | País | Brasil. App en portugués, con español como segundo idioma para que puedas revisarla. Moneda: real (BRL). |
+| Zona inicial | Brasília. Los empleos son solo en el Distrito Federal; un profesional puede vivir también en 12 municipios vecinos de Goiás. |
+| Rubros iniciales | Limpieza, eventos y gastronomía, obras y reparaciones. |
+| Roles | Cada cuenta es de profesional o de contratante, y no cambia. |
+| Diseño | Bento y vidrio, con las reglas de [DISENO.md](DISENO.md). |
 | Match | El sistema avisa a ambos cuando hay compatibilidad. El perfil del empleado se comparte solo cuando da "Me interesa". |
 | Dinero | La v1 registra la tarifa acordada. El pago ocurre fuera de la app. |
 | Rating | Solo entre personas que cerraron un acuerdo. |
@@ -68,9 +72,9 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 
 | Grupo | Tablas |
 |---|---|
-| Cuentas | `profiles`, `worker_profiles`, `employer_profiles` |
-| Habilidades | `skills`, `worker_skills`, `job_skills` |
-| Empleos | `jobs`, `matches` (compatible, interesado, descartado, elegido) |
+| Catálogo | `zones`, `trades`, `skills` |
+| Cuentas | `profiles`, `personal_data`, `worker_profiles`, `worker_skills`, `worker_availability`, `employer_profiles` |
+| Empleos | `jobs`, `job_skills`, `matches` (compatible, interesado, descartado, elegido) |
 | Negociación | `negotiations`, `messages`, `proposals` (con versiones), `agreements` |
 | Confianza | `ratings`, `reports`, `blocks` |
 | Sistema | `notifications`, `push_tokens`, `access_logs`, `settings` |
@@ -79,15 +83,17 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 
 | Fase | Incluye | Está lista cuando |
 |---|---|---|
-| 0. Base | Repositorio, Expo, Supabase, dos idiomas, pruebas automáticas | La app vacía abre en la web y en tu teléfono |
-| 1. Cuentas y perfiles | Registro, rol, habilidades, zona, disponibilidad | Un empleado y un empleador completan su perfil |
+| 0. Base ✔ | Repositorio, Expo, Supabase, dos idiomas, pruebas automáticas | La app vacía abre en la web y en tu teléfono |
+| 1. Cuentas y perfiles ✔ | Registro, rol, habilidades, zona, disponibilidad | Un empleado y un empleador completan su perfil |
 | 2. Empleos y match | Publicar, compatibilidad, tarjetas para deslizar, avisos internos | Publicar un empleo avisa solo a los compatibles |
 | 3. Negociación | Pretendientes, elección, chat, propuestas, acuerdo | Dos cuentas cierran un acuerdo de principio a fin |
 | 4. Confianza | Rating, reportar, bloquear, borrar cuenta, verificación, push y correo | Se cumplen todos los ajustes de la sección 3 |
-| 5. Beta cerrada | Una ciudad, 2 o 3 rubros, revisión legal, pruebas de las tiendas | Hay acuerdos reales y visto bueno legal |
+| 5. Beta cerrada | Brasília y los 3 rubros, revisión legal, correo propio, pruebas de las tiendas | Hay acuerdos reales y visto bueno legal |
 | 6. Lanzamiento | Web, Google Play y App Store | Está publicada en los tres |
 
 - **Pruebas.** Cada fase incluye pruebas automáticas de permisos, compatibilidad y negociación. Yo pruebo la versión web; en teléfonos reales la pruebas tú con una versión instalable.
+- **Lo que falta de la fase 1.** Probarla en un teléfono real y con tu proyecto de Supabase. El CPF se pide en la fase 4 y el teléfono en la fase 3, cuando hagan falta.
+- **Antes de la beta.** Pedir a alguien nativo que revise los textos en portugués, contratar el servicio de correo, traducir los correos, exigir la confirmación y quitar `exp://` y `localhost` de las direcciones permitidas en Supabase.
 - **Tiempos.** Estimo unas horas de trabajo mío para las fases 0 a 4; es una estimación, no un compromiso. El calendario lo marcan tus revisiones, el abogado y las tiendas.
 - **Google Play.** Con una cuenta personal nueva hacen falta [12 testers durante 14 días seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de publicar.
 - **Qué medir en la beta.** Empleos con 3 o más pretendientes en 24 horas y negociaciones que terminan en acuerdo.
@@ -100,7 +106,7 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 | Google Play | [US$ 25, una sola vez](https://support.google.com/googleplay/android-developer/answer/6112435) |
 | Supabase | [Gratis para desarrollar; desde US$ 25 al mes en producción](https://supabase.com/pricing). El plan gratis se pausa tras una semana sin uso |
 | Expo | [Plan gratis con 15 compilaciones de Android y 15 de iOS; de pago desde US$ 19 al mes](https://expo.dev/pricing) |
-| Correo | Sin cotizar. Hace falta un servicio propio: el de Supabase está [limitado a 2 mensajes por hora](https://supabase.com/docs/guides/auth/auth-smtp) |
+| Correo | Sin cotizar. Hace falta un servicio propio: el de Supabase envía [2 mensajes por hora y solo a miembros de tu organización](https://supabase.com/docs/guides/auth/auth-smtp) |
 | Abogado, dominio, verificación de CPF y teléfono | Sin cotizar |
 
 ## 7. Riesgos
@@ -108,7 +114,7 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 1. **Competencia directa.** [Closeer](https://play.google.com/store/apps/details?id=com.closeer.closeer_worker) (más de 1 millón de descargas) y [Switch](https://play.google.com/store/apps/details?id=com.switch_app.profissionais) (más de 100 mil) ya operan en Brasil y se actualizaron este mes. Según sus fichas, en Closeer el trabajador espera a que lo llamen y en Switch el sistema elige. Aquí el empleado se postula, el empleador elige y ambos negocian. Conviene confirmar con empleadores reales que esa diferencia les importa.
 2. **Pagos.** Closeer ya ofrece billetera y [pago al terminar el trabajo](https://closeer.work/empresas). No tenerlo puede pesar, así que es el primer candidato para la v2.
 3. **Relación laboral.** El STF aún no fijaba criterio sobre el vínculo laboral en plataformas (Tema 1291) al 5 de diciembre de 2026, según una [fuente secundaria](https://lopesbahia.com.br/direito-trabalhista/vinculo-de-emprego-motorista-de-aplicativo-stf/). El [Convenio 193 de la OIT](https://www.ilo.org/sites/default/files/2026-06/ILC114-Instrument%20C.193-EN.pdf), de junio de 2026, define "plataforma" de un modo que probablemente incluye esta app. No encontré que Brasil lo haya ratificado.
-4. **Arranque.** Sin empleos no llegan empleados, y al revés. Por eso conviene empezar con una ciudad y 2 o 3 rubros.
+4. **Arranque.** Sin empleos no llegan empleados, y al revés. Por eso empezamos con una ciudad y 3 rubros.
 5. **Seguridad física.** Son desconocidos que se encuentran en persona. La v1 lo reduce con verificación, reportes, bloqueo y dirección oculta hasta el acuerdo.
 
 ## 8. Fuera de la v1
@@ -119,7 +125,6 @@ Pagos con Pix dentro de la app, verificación con documento, invitar empleados, 
 
 | Decisión | Antes de |
 |---|---|
-| Ciudad y 2 o 3 rubros iniciales (definen el catálogo de habilidades) | Fase 1 |
 | Cuentas de las tiendas a nombre de persona o de empresa | Fase 4 |
 | Nombre definitivo: "Match Empleos" es provisional | Fase 5 |
 | Abogado en Brasil: modelo laboral, LGPD, edad mínima, si necesitas empresa allí | Fase 5 |

@@ -2,7 +2,7 @@
 
 App para web, Android y iOS que conecta a quien busca trabajos de pocos días con quien necesita contratar. El nombre es provisional. El plan completo está en [PLAN.md](PLAN.md).
 
-**Estado: Fase 0 (base).** La app abre en portugués o español y comprueba si el servidor responde. Todavía no hay registro ni empleos.
+**Estado: Fase 1 (cuentas y perfiles).** Un profesional o un contratante crea su cuenta, confirma su correo y completa su perfil, en portugués o español. Todavía no hay empleos.
 
 ## Abrir la app
 
@@ -25,9 +25,26 @@ Al instalar, npm avisa de vulnerabilidades: están en herramientas de prueba y c
 - **Android:** instala [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent), ejecuta `npm start` y escanea el código QR desde Expo Go. El teléfono y la computadora deben estar en la misma red wifi.
 - **iPhone:** Expo Go [exige la suscripción de pago de Apple Developer](https://docs.expo.dev/get-started/set-up-your-environment/). Mientras no la tengas, ejecuta `npm run web` y abre en Safari `http://IP-DE-TU-COMPUTADORA:8081`, en la misma red wifi.
 
+En los dos casos, el enlace del correo confirma tu cuenta pero no vuelve a la app, porque Supabase no acepta direcciones IP. Regresa tú y toca "Já confirmei". La contraseña olvidada se recupera desde la web en tu computadora.
+
 ## Conectar el servidor
 
-Es opcional en la Fase 0: sin él, la app muestra "Servidor ainda não configurado".
+Sin servidor la app abre, pero no se pueden crear cuentas. Hay dos formas de tenerlo.
+
+### En tu computadora, para probar
+
+Sirve para la web en esa misma computadora, no para el teléfono. Necesitas [Docker Desktop](https://www.docker.com/products/docker-desktop/) abierto.
+
+1. Enciende Supabase. La primera vez descarga varias imágenes.
+
+   ```bash
+   npx supabase start
+   ```
+
+2. Copia `.env.example` como `.env.local`. La URL es `http://127.0.0.1:54321` y la clave es la que empieza por `sb_publishable_`.
+3. Reinicia `npm run web`. Los correos no salen a internet: se leen en http://localhost:54324.
+
+### En internet
 
 1. Crea un proyecto en [Supabase](https://supabase.com/dashboard) con la región **South America (São Paulo)**. La región no se puede cambiar después.
 2. Aplica las migraciones. `--remote` es necesario: sin él, el comando apunta a la base local.
@@ -44,8 +61,11 @@ Es opcional en la Fase 0: sin él, la app muestra "Servidor ainda não configura
    npx supabase db push --remote
    ```
 
-3. Copia `.env.example` como `.env.local` y pega la URL y la clave publicable, que están en el botón **Connect** del panel. La clave secreta y la contraseña de la base no van en la app.
-4. Reinicia `npm run web`. Debe decir "Servidor conectado".
+3. En el panel, abre [URL Configuration](https://supabase.com/dashboard/project/_/auth/url-configuration). Pon `http://localhost:8081` en **Site URL** y agrega estas **Redirect URLs**: `http://localhost:*/**`, `exp://**` y `matchempleos://**`.
+4. Copia `.env.example` como `.env.local` y pega la URL y la clave publicable, que están en el botón **Connect** del panel. La clave secreta y la contraseña de la base no van en la app.
+5. Reinicia `npm run web`. Si la conexión falla, lo dice al pie de la pantalla de inicio.
+
+El correo incluido en Supabase es solo para probar: [2 mensajes por hora y solo a miembros de tu organización](https://supabase.com/docs/guides/auth/auth-smtp). Para crear más cuentas de prueba, apaga **Confirm email** en [Auth Providers](https://supabase.com/dashboard/project/_/auth/providers) y vuelve a encenderlo antes de la beta.
 
 ## Pruebas
 
@@ -56,18 +76,24 @@ GitHub las ejecuta todas con cada cambio que llega a `main`.
 | `npm run typecheck` | Tipos, y que ningún idioma tenga textos sin traducir |
 | `npm run lint` | Errores comunes de código |
 | `npm test` | Lógica y pantallas |
-| `npm run test:web` | La versión web final en un navegador. La primera vez: `npx playwright install chromium` |
-| `npm run test:db` | Permisos de la base. Necesita Docker y `npx supabase start` |
+| `npm run test:web` | La versión web en un navegador, sin servidor. La primera vez: `npx playwright install chromium` |
+| `npm run test:accounts` | Registro, correo, perfil y contraseña de principio a fin. Necesita `npx supabase start` |
+| `npm run test:db` | Datos y permisos de la base. Necesita `npx supabase start` |
 
 ## Dónde está cada cosa
 
 | Carpeta | Contenido |
 |---|---|
 | `src/app` | Pantallas: cada archivo es una ruta |
+| `src/components` | Piezas de las pantallas. Las reglas de diseño están en [DISENO.md](DISENO.md) |
 | `src/i18n` | Textos en portugués (`pt.ts`) y español (`es.ts`) |
-| `src/lib` | Conexión con Supabase |
+| `src/lib` | Cuentas, sesión, perfil y conexión con Supabase |
 | `supabase/migrations` | Cambios de la base, en orden |
-| `supabase/tests` | Pruebas de permisos |
-| `e2e` | Pruebas en navegador |
+| `supabase/tests` | Pruebas de la base |
+| `e2e`, `e2e-servidor` | Pruebas en navegador, sin y con servidor |
 
-**Regla de la base:** todo nace cerrado. Cada tabla nueva necesita reglas por fila (RLS) y un `grant` explícito, o la app no podrá leerla.
+**Regla de la base:** todo nace cerrado. Cada tabla nueva necesita reglas por fila (RLS) y un `grant` explícito, o la app no podrá leerla. Después de cambiar la base, actualiza sus tipos:
+
+```bash
+npm run types
+```

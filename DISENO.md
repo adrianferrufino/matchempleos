@@ -1,0 +1,39 @@
+# Reglas de diseño
+
+Dos corrientes: **bento** para ordenar y **vidrio** para las superficies. Salen de estas guías, adaptadas a una app que se usa sobre todo en el teléfono:
+
+- [Bento Grid Layout Design Guide](https://www.setproduct.com/blog/bento-grid-layout-design-guide), de Setproduct
+- [Glassmorphism](https://www.nngroup.com/articles/glassmorphism/), de Nielsen Norman Group
+
+Las medidas viven en `src/theme.ts` y los mosaicos en `src/components/bento.tsx`.
+
+## Bento
+
+| Regla | Aquí |
+|---|---|
+| Un solo espacio y un solo radio | 12 y 24 px. Por dentro: 16 px de margen y radio 8 |
+| Filas de altura compartida | 104 px como mínimo; crecen si el texto lo necesita |
+| El tamaño indica la importancia | Un único mosaico principal de 2 × 2 por pantalla |
+| Mosaicos chicos, contenido chico | En 1 × 1 va un dato, un ícono o una etiqueta; nunca un párrafo |
+| El orden de lectura es el del código | Nada se reordena solo para llenar huecos |
+| Conjuntos cerrados | Sirve para el inicio y el perfil. Los formularios y las listas que crecen, como la de empleos, van en una columna |
+
+**Diferencia con la guía:** en el teléfono usamos 2 unidades de ancho en lugar de 1, como los widgets, para ver el perfil casi sin desplazarse. En pantallas anchas son 4. Con letra muy grande pasa a una columna.
+
+## Vidrio
+
+| Regla | Aquí |
+|---|---|
+| Necesita algo detrás | Un fondo de azulejos geométricos, propio, que recuerda a los de Brasília |
+| Con moderación | Solo los mosaicos. El principal es verde liso y los formularios son casi opacos |
+| El texto se lee sobre cualquier parte del fondo | Contraste de 4,5:1, o de 3:1 en letra grande e íconos. Se mide sobre la imagen, no sobre el color teórico |
+| Más desenfoque es mejor que menos | Desenfoque alto, fondo aclarado y borde blanco fino |
+| Respetar a quien pide menos transparencia o más contraste | `useSolidSurfaces` cambia el vidrio por blanco liso |
+
+En Android 11 o anterior no hay desenfoque: queda solo el fondo aclarado.
+
+## Textos
+
+- El portugués manda; el español debe decir lo mismo.
+- "Profissional" y "Contratante", nunca "empregado". Las habilidades nombran la tarea y no a la persona: "Limpeza residencial", no "faxineira".
+- Los botones dicen lo que hacen. Los errores dicen cómo resolverlos.
