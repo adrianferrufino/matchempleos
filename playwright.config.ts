@@ -9,7 +9,9 @@ const env = { EXPO_PUBLIC_SUPABASE_URL: '', EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 export default defineConfig({
   testDir: 'e2e',
   forbidOnly: !!process.env.CI,
-  timeout: 90_000, // La primera visita en desarrollo espera a que se compile la app.
+  // La primera visita en desarrollo espera a que se compile la app.
+  timeout: 90_000,
+  expect: { timeout: 30_000 },
   use: devices['Pixel 7'],
   projects: [
     { name: 'desarrollo', use: { baseURL: development } },
