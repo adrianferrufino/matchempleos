@@ -2,7 +2,7 @@
 
 App para web, Android y iOS que conecta a quien busca trabajos de pocos días con quien necesita contratar. El nombre es provisional. El plan completo está en [PLAN.md](PLAN.md).
 
-**Estado: Fase 2 (empleos y match).** Un contratante publica un empleo y la app avisa al momento solo a los profesionales compatibles. Ellos deslizan las tarjetas, y quien publicó ve el perfil de los interesados. Está en portugués y español. Todavía no se puede elegir a uno ni conversar.
+**Estado: Fase 3 (negociación).** Un contratante publica un empleo y la app avisa al momento solo a los profesionales compatibles. Ellos deslizan las tarjetas, y quien publicó elige a uno de los interesados. Los dos conversan, se proponen fechas, horario y pago, y cierran un acuerdo: recién ahí ven el teléfono y la dirección. Está en portugués y español. Todavía no hay calificaciones, ni avisos con la app cerrada.
 
 ## Abrir la app
 
@@ -82,7 +82,7 @@ GitHub las ejecuta todas con cada cambio que llega a `main`.
 | `npm run lint` | Errores comunes de código |
 | `npm test` | Lógica y pantallas |
 | `npm run test:web` | La versión web en un navegador, sin servidor. La primera vez: `npx playwright install chromium` |
-| `npm run test:server` | Cuentas, perfiles, empleos y avisos de principio a fin. Necesita `npx supabase start` |
+| `npm run test:server` | Cuentas, perfiles, empleos, avisos y negociación de principio a fin. Necesita `npx supabase start` |
 | `npm run test:db` | Datos y permisos de la base. Necesita `npx supabase start` |
 
 ## Dónde está cada cosa
@@ -92,8 +92,8 @@ GitHub las ejecuta todas con cada cambio que llega a `main`.
 | `src/app` | Pantallas: cada archivo es una ruta |
 | `src/components` | Piezas de las pantallas. Las reglas de diseño están en [DISENO.md](DISENO.md) |
 | `src/i18n` | Textos en portugués (`pt.ts`) y español (`es.ts`) |
-| `src/lib` | Cuentas, perfiles, empleos, fechas, pagos y conexión con Supabase |
-| `src/testing` | Servidor de mentira para `npm test` |
+| `src/lib` | Cuentas, perfiles, empleos, negociación, fechas, pagos y conexión con Supabase |
+| `src/testing` | Servidor y datos de mentira para `npm test` |
 | `supabase/migrations` | Cambios de la base, en orden |
 | `supabase/tests` | Pruebas de la base |
 | `e2e`, `e2e-servidor` | Pruebas en navegador, sin y con servidor |

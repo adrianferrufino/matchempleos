@@ -54,9 +54,13 @@ function Navigator() {
       <Stack.Protected {...protect('ready')}>
         <Stack.Screen name="(abas)" />
         <Stack.Screen name="perfil/[section]" />
+        <Stack.Screen name="perfil/telefone" />
         <Stack.Screen name="trabalho" />
         <Stack.Screen name="profissional" />
         <Stack.Screen name="publicar" />
+        <Stack.Screen name="negociacao" />
+        <Stack.Screen name="condicoes" />
+        <Stack.Screen name="proposta" />
       </Stack.Protected>
       <Stack.Protected {...protect('failed')}>
         <Stack.Screen name="sem-conexao" />

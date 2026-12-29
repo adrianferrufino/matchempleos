@@ -15,7 +15,7 @@ export const colors = {
   sun: '#F4B942',
   sunSoft: '#FFF4DA',
   warning: '#7A4F00',
-  danger: '#B3261E',
+  danger: '#A8221B',
 };
 
 export const spacing = { xs: 4, s: 8, m: 16, l: 24, xl: 40 };

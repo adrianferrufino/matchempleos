@@ -5,6 +5,7 @@ import {
   use,
   useCallback,
   useRef,
+  type ComponentProps,
   type ComponentRef,
   type PropsWithChildren,
   type ReactNode,
@@ -32,15 +33,19 @@ export const useIsWide = () => useWindowDimensions().width >= WIDE;
 type ScreenProps = PropsWithChildren<{
   /** Título de la pestaña del navegador. El de `generateMetadata` solo vale al abrir la página. */
   title?: string;
+  /** Queda siempre visible encima del contenido. */
+  header?: ReactNode;
   /** Queda siempre visible debajo del contenido. */
   footer?: ReactNode;
   /** Los formularios y las listas se leen mejor en una columna angosta. */
   narrow?: boolean;
   /** La barra de pestañas. */
   bar?: ReactNode;
+  /** Para controlar el desplazamiento del contenido. */
+  scroll?: ComponentProps<typeof ScrollView>;
 }>;
 
-export function Screen({ children, title, footer, narrow, bar }: ScreenProps) {
+export function Screen({ children, title, header, footer, narrow, bar, scroll }: ScreenProps) {
   const backdrop = useRef<ViewRef>(null);
   const width = narrow ? styles.narrow : styles.wide;
   const isWide = useIsWide();
@@ -58,14 +63,15 @@ export function Screen({ children, title, footer, narrow, bar }: ScreenProps) {
       </BlurTargetView>
       <BackdropContext value={backdrop}>
         <SafeAreaView style={styles.fill}>
-          {bar && isWide && <View style={[styles.footer, styles.wide]}>{bar}</View>}
+          {bar && isWide && <View style={[styles.fixed, styles.wide]}>{bar}</View>}
+          {header && <View style={[styles.fixed, width]}>{header}</View>}
           <KeyboardAvoidingView behavior="padding" style={styles.fill}>
-            <ScrollView contentContainerStyle={[styles.content, width]} keyboardShouldPersistTaps="handled">
+            <ScrollView contentContainerStyle={[styles.content, width]} keyboardShouldPersistTaps="handled" {...scroll}>
               {children}
             </ScrollView>
-            {footer && <View style={[styles.footer, width]}>{footer}</View>}
+            {footer && <View style={[styles.fixed, width]}>{footer}</View>}
           </KeyboardAvoidingView>
-          {bar && !isWide && <View style={styles.footer}>{bar}</View>}
+          {bar && !isWide && <View style={styles.fixed}>{bar}</View>}
         </SafeAreaView>
       </BackdropContext>
     </View>
@@ -84,7 +90,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   content: { flexGrow: 1, alignSelf: 'center', width: '100%', padding: spacing.m, gap: bento.gap },
-  footer: { alignSelf: 'center', width: '100%', paddingHorizontal: spacing.m, paddingVertical: spacing.s },
+  fixed: { alignSelf: 'center', width: '100%', paddingHorizontal: spacing.m, paddingVertical: spacing.s },
   wide: { maxWidth: 960 },
   narrow: { maxWidth: 560 },
 });

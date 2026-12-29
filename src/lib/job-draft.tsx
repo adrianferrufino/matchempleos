@@ -34,6 +34,11 @@ export function newDraft(zoneId: string | null, similar?: Job | null): JobDraft 
   };
 }
 
+/** Las condiciones de un trabajo, para proponer otras. */
+export function newProposal(job: Job): JobDraft {
+  return { ...job, id: crypto.randomUUID(), starts_at: job.starts_at.slice(0, 5), ends_at: job.ends_at.slice(0, 5) };
+}
+
 /** El trabajo como quedaría publicado: empieza y termina en un día en que se trabaja. */
 export function toJob(draft: JobDraft): Job {
   const days = workDays(draft);

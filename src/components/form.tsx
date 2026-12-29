@@ -3,7 +3,7 @@ import EyeOff from 'lucide-react-native/icons/eye-off';
 import { useId, useState, type PropsWithChildren } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { useLanguage } from '@/i18n';
+import { useLanguage, type TranslationKey } from '@/i18n';
 import { bento, colors, spacing, text } from '@/theme';
 
 import { Touchable } from './touchable';
@@ -21,6 +21,13 @@ export function ProblemText({ children }: { children?: string | null }) {
       {children}
     </Text>
   );
+}
+
+/** Explica por qué no se guardó algo. P0002 es lo que devuelve el servidor si eso ya no está disponible. */
+export function SaveProblem({ error, gone }: { error: Error | null; gone: TranslationKey }) {
+  const { t } = useLanguage();
+  if (!error) return null;
+  return <ProblemText>{t('code' in error && error.code === 'P0002' ? gone : 'common.saveFailed')}</ProblemText>;
 }
 
 type FieldProps = Omit<TextInputProps, 'style'> & { label: string; hint?: string; problem?: string | null };

@@ -1,22 +1,23 @@
 import { Text } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Panel } from '@/components/form';
+import { DealLink } from '@/components/deal/link';
+import { Panel, SaveProblem } from '@/components/form';
 import { Notice, QueryView } from '@/components/query-view';
 import { Screen } from '@/components/screen';
 import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { endOf, useDecide, useOffer, type Offer } from '@/lib/jobs';
+import { activeDeal, endOf, useDecide, useOffer, type Offer } from '@/lib/jobs';
 import { text } from '@/theme';
 
-import { AnswerButtons, AnswerProblem } from './answer';
+import { AnswerButtons } from './answer';
 import { OfferCard } from './offer';
 
 /** Lo que un profesional puede hacer con un trabajo, según cómo está. */
 function OfferActions({ offer, decide }: { offer: Offer; decide: ReturnType<typeof useDecide> }) {
   const { t } = useLanguage();
   const { mutate, isPending } = decide;
-  if (!offer.open) return null;
+  if (!offer.open || activeDeal(offer)) return null;
   if (offer.status === 'interested') {
     return (
       <Button
@@ -54,7 +55,7 @@ export function OfferPage({ id }: { id: string }) {
       title={t('job.title')}
       footer={
         <>
-          <AnswerProblem error={decide.error} />
+          <SaveProblem error={decide.error} gone="job.gone" />
           {query.data && <OfferActions offer={query.data} decide={decide} />}
         </>
       }
@@ -66,10 +67,12 @@ export function OfferPage({ id }: { id: string }) {
       <QueryView query={query}>
         {(offer) => {
           if (!offer) return <Notice>{t('job.gone')}</Notice>;
+          const deal = activeDeal(offer);
           const notice = noticeOf(offer);
           return (
             <>
-              {notice && <Notice>{notice}</Notice>}
+              {deal && <DealLink deal={deal} />}
+              {!deal && notice && <Notice>{notice}</Notice>}
               <OfferCard offer={offer} headingLevel={1} />
               {!!offer.employer_about && (
                 <Panel>

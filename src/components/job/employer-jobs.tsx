@@ -3,25 +3,30 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Tile } from '@/components/bento';
+import { useDealTexts } from '@/components/deal/texts';
 import { HeroShapes } from '@/components/mosaic';
 import { Screen } from '@/components/screen';
 import { Segments } from '@/components/segments';
 import { TabBar } from '@/components/tab-bar';
 import { LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { endOf, isOpen, useOwnJobs, type OwnJob } from '@/lib/jobs';
+import { activeDeal, endOf, isOpen, useOwnJobs, type OwnJob } from '@/lib/jobs';
 import { colors, spacing, text } from '@/theme';
 
 import { JobRow, PagedList } from './lists';
 
 function OwnJobRow({ job }: { job: OwnJob }) {
   const { t } = useLanguage();
+  const dealTexts = useDealTexts();
+  const deal = activeDeal(job);
   const interested = job.matches[0].count;
+  const stateText = () => {
+    if (deal) return dealTexts.title(deal);
+    return isOpen(job) ? t('ownJobs.interested', { count: interested }) : t(endOf(job));
+  };
   return (
     <JobRow job={job}>
-      <Text style={[styles.state, isOpen(job) && interested > 0 && styles.active]}>
-        {isOpen(job) ? t('ownJobs.interested', { count: interested }) : t(endOf(job))}
-      </Text>
+      <Text style={[styles.state, (deal || (isOpen(job) && interested > 0)) && styles.active]}>{stateText()}</Text>
     </JobRow>
   );
 }

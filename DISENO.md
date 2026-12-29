@@ -43,7 +43,18 @@ En Android 11 o anterior no hay desenfoque: queda solo el fondo aclarado.
 | Se dice por qué combina | Cada requisito lleva su resultado. Si falta algo del perfil, al tocarlo se corrige |
 | El color nunca va solo | Todo estado tiene además un ícono o un texto |
 | Las listas largas no son de vidrio | Desenfocar decenas de filas sería lento: son casi opacas |
-| Tres pestañas, siempre a la vista | Abajo en el teléfono y arriba en pantallas anchas |
+| Cuatro pestañas, siempre a la vista | Abajo en el teléfono y arriba en pantallas anchas |
+
+## Negociación
+
+| Regla | Aquí |
+|---|---|
+| Lo acordado está siempre a la vista | Encima de la conversación: a quién le toca responder y las condiciones que valen ahora |
+| La conversación no se mueve sola | Sigue el final, salvo que la persona haya subido a leer |
+| Un mensaje que no salió se ve | Queda con "Não foi enviada" y "Tentar de novo" mientras la app siga abierta, y no se repite |
+| Se dice qué cambió | Cada diferencia con lo publicado muestra también el valor anterior |
+| Nadie acepta algo que cambió mientras lo leía | "Aceitar e fechar acordo" desaparece hasta tocar "Já conferi" |
+| Un dato privado se explica donde se pide | Bajo el teléfono y la dirección dice quién los ve y cuándo |
 
 ## Textos
 

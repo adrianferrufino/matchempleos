@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import ArrowLeftRight from 'lucide-react-native/icons/arrow-left-right';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleDot from 'lucide-react-native/icons/circle-dot';
 import CircleMinus from 'lucide-react-native/icons/circle-minus';
@@ -20,12 +21,13 @@ const icons = {
   fits: { icon: CircleCheck, color: colors.primary },
   partly: { icon: CircleMinus, color: colors.warning },
   missing: { icon: CircleX, color: colors.danger },
+  changed: { icon: ArrowLeftRight, color: colors.warning },
 };
 
 type ReasonProps = { state: keyof typeof icons; title: string; detail: string; fix?: Href };
 
 /** Una razón por la que un trabajo combina o no. Si falta algo, abre la parte del perfil donde se arregla. */
-function Reason({ state, title, detail, fix }: ReasonProps) {
+export function Reason({ state, title, detail, fix }: ReasonProps) {
   const { t } = useLanguage();
   const { icon: Icon, color } = icons[state];
   const content = (

@@ -1,4 +1,4 @@
-import { formatDate, isAdult, isEmail, parseDate, simplify } from '@/lib/validation';
+import { formatDate, formatPhone, isAdult, isEmail, parseDate, parsePhone, simplify } from '@/lib/validation';
 
 it('pone las barras mientras se escribe la fecha', () => {
   expect(['3', '311', '31/1', '31121990', '31/12/19905'].map(formatDate)).toEqual([
@@ -30,4 +30,26 @@ it('reconoce correos y compara textos sin tildes ni mayúsculas', () => {
   expect(isEmail('ana maria@exemplo.com')).toBe(false);
   expect(simplify('Ceilândia')).toBe('ceilandia');
   expect(simplify('São Sebastião')).toBe('sao sebastiao');
+});
+
+it('separa las partes del teléfono mientras se escribe', () => {
+  expect(['6', '61', '619', '61999998', '61999998888', '6133334444'].map(formatPhone)).toEqual([
+    '6',
+    '61',
+    '(61) 9',
+    '(61) 99999-8',
+    '(61) 99999-8888',
+    '(61) 3333-4444',
+  ]);
+});
+
+it('entiende un teléfono con el 0 o el +55 adelante, y rechaza los que no son de Brasil', () => {
+  for (const text of ['(61) 99999-8888', '061 99999 8888', '+55 61 99999-8888']) {
+    expect(parsePhone(text)).toBe('61999998888');
+  }
+  expect(parsePhone('(61) 3333-4444')).toBe('6133334444');
+  // Sin DDD, celular con un dígito menos, fijo con uno de más y DDD con un 0.
+  for (const text of ['', '99999-8888', '(61) 9999-8888', '(61) 33333-4444', '(60) 99999-8888']) {
+    expect(parsePhone(text)).toBeNull();
+  }
 });

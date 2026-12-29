@@ -34,9 +34,9 @@ En la app en portugués propongo usar "Profissional" y "Contratante". "Empregado
 
 - **Compatibilidad.** Primero filtra: habilidades obligatorias, distancia y disponibilidad. Tener un nivel menos que el pedido alcanza para pasar, pero vale la mitad. Después puntúa de 0 a 100: 70 por habilidades, donde las obligatorias pesan el doble que las deseables, y 30 por cercanía, que llega a 0 a los 50 km. El rating se muestra, pero no suma puntos, para no castigar a quien empieza.
 - **Cambios.** Un empleo publicado no se edita, porque alguien ya pudo interesarse por esas condiciones. Se cierra y se publica uno parecido, que copia todo menos las fechas.
-- **Negociación.** Una a la vez por empleo. Si no hay acuerdo o pasan 24 horas sin respuesta, el empleador puede elegir a otro pretendiente.
+- **Negociación.** Una a la vez por empleo. El elegido tiene 24 horas para responder o, si el empleo empieza antes de 48, la mitad del tiempo que falta. Si no responde o no hay acuerdo, el empleador puede elegir a otro pretendiente. El empleado puede terminarla cuando quiera.
 - **Tarifa.** Por hora, por día o por mes, más el monto. Cualquier cambio crea una versión nueva que la otra parte debe aceptar.
-- **Privacidad.** El empleador ve un perfil solo si esa persona marcó interés y mientras el empleo está abierto. De quien contrata como persona se ve el primer nombre. El teléfono y la dirección exacta se muestran solo después del acuerdo.
+- **Privacidad.** El empleador ve un perfil solo si esa persona marcó interés y mientras el empleo está abierto o negocian, o si cerraron un acuerdo. De quien contrata como persona se ve el primer nombre. El nombre completo, el teléfono y la dirección exacta se muestran solo después del acuerdo; se piden al proponer o al aceptar.
 - **Rating.** De 1 a 5 con comentario. Se publica cuando ambos calificaron o a los 14 días, para evitar represalias.
 
 ## 3. Ajustes a tu idea por ley y por reglas de las tiendas
@@ -75,8 +75,8 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 |---|---|
 | Catálogo | `zones`, `trades`, `skills` |
 | Cuentas | `profiles`, `personal_data`, `worker_profiles`, `worker_skills`, `worker_availability`, `employer_profiles` |
-| Empleos | `jobs`, `job_skills`, `matches` (sin responder, interesado, descartado, elegido), `minimum_wages` |
-| Negociación | `negotiations`, `messages`, `proposals` (con versiones), `agreements` |
+| Empleos | `jobs`, `job_skills`, `matches` (sin responder, interesado, descartado), `minimum_wages` |
+| Negociación | `negotiations` (abierta, con acuerdo, terminada), `messages`, `proposals` (con versiones), `contacts`, `job_addresses` |
 | Confianza | `ratings`, `reports`, `blocks` |
 | Sistema | `notifications`, `push_tokens`, `access_logs`, `settings` |
 
@@ -87,13 +87,13 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 | 0. Base ✔ | Repositorio, Expo, Supabase, dos idiomas, pruebas automáticas | La app vacía abre en la web y en tu teléfono |
 | 1. Cuentas y perfiles ✔ | Registro, rol, habilidades, zona, disponibilidad | Un empleado y un empleador completan su perfil |
 | 2. Empleos y match ✔ | Publicar, compatibilidad, tarjetas para deslizar, avisos internos | Publicar un empleo avisa solo a los compatibles |
-| 3. Negociación | Pretendientes, elección, chat, propuestas, acuerdo | Dos cuentas cierran un acuerdo de principio a fin |
-| 4. Confianza | Rating, reportar, bloquear, borrar cuenta, verificación, push y correo, pedir revisión de un match, límites contra el abuso al publicar | Se cumplen todos los ajustes de la sección 3 |
+| 3. Negociación ✔ | Pretendientes, elección, chat, propuestas, acuerdo | Dos cuentas cierran un acuerdo de principio a fin |
+| 4. Confianza | Rating, reportar, bloquear, borrar cuenta, verificación, push y correo, pedir revisión de un match, cancelar un acuerdo, límites contra el abuso al publicar y escribir | Se cumplen todos los ajustes de la sección 3 |
 | 5. Beta cerrada | Brasília y los 3 rubros, revisión legal, correo propio, pruebas de las tiendas | Hay acuerdos reales y visto bueno legal |
 | 6. Lanzamiento | Web, Google Play y App Store | Está publicada en los tres |
 
 - **Pruebas.** Cada fase incluye pruebas automáticas de permisos, compatibilidad y negociación. Yo pruebo la versión web; en teléfonos reales la pruebas tú con una versión instalable.
-- **Lo que falta de las fases 1 y 2.** Probarlas en un teléfono real y con tu proyecto de Supabase. El CPF se pide en la fase 4 y el teléfono en la fase 3, cuando hagan falta.
+- **Lo que falta de las fases 1 a 3.** Probarlas en un teléfono real y con tu proyecto de Supabase. El CPF se pide en la fase 4.
 - **Antes de la beta.** Pedir a alguien nativo que revise los textos en portugués, contratar el servicio de correo, traducir los correos, exigir la confirmación y quitar `exp://` y `localhost` de las direcciones permitidas en Supabase.
 - **Tiempos.** Estimo unas horas de trabajo mío para las fases 0 a 4; es una estimación, no un compromiso. El calendario lo marcan tus revisiones, el abogado y las tiendas.
 - **Google Play.** Con una cuenta personal nueva hacen falta [12 testers durante 14 días seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de publicar.

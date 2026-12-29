@@ -13,34 +13,44 @@ type JobRow = Schema['Tables']['jobs']['Row'];
 
 export type AskedSkill = { skill_id: string; level: Level; required: boolean };
 type Asks = { job_skills: AskedSkill[] };
+/** Lo que se muestra de una negociación al mirar su trabajo. */
+export type ActiveDeal = Pick<Schema['Views']['deals']['Row'], 'id' | 'worker_id' | 'status' | 'other_name'>;
+type Deals = { deals: ActiveDeal[] }; // Solo aquellas en las que participa quien mira.
 
 /** Lo que se muestra de un trabajo, esté publicado o por publicar. */
 export type Job = Schedule & Pay & Pick<JobRow, 'id' | 'zone_id' | 'details'> & Asks;
 /** Un trabajo como lo ve un profesional: con lo que combina y lo que le falta. */
-export type Offer = Schema['Views']['offers']['Row'] & Asks;
+export type Offer = Schema['Views']['offers']['Row'] & Asks & Deals;
 /** Un trabajo como lo ve quien lo publicó. La cuenta es la de interesados. */
-export type OwnJob = JobRow & Asks & { matches: { count: number }[] };
+export type OwnJob = JobRow & Asks & Deals & { matches: { count: number }[] };
 
 export type OfferList = 'suggested' | 'all' | 'interested';
 export type Decision = { offer: Offer; status: Schema['Enums']['match_status'] };
 
 const PAGE = 20;
 const NOTICES = 50;
-const ASKED = 'job_skills (skill_id, level, required)';
+export const ASKED = 'job_skills (skill_id, level, required)';
+const DEALS = 'deals (id, worker_id, status, other_name)';
+const OFFER = `*, ${ASKED}, ${DEALS}` as const;
+const OWN_JOB = `*, ${ASKED}, ${DEALS}, matches (count)` as const;
 
 /** Una lista que puede ser larga: se pide de a una página. */
-function usePages<T>(queryKey: string[], fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] }>) {
+export function usePages<T>(
+  queryKey: string[],
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] }>,
+  size = PAGE,
+) {
   return useInfiniteQuery({
     queryKey,
-    queryFn: async ({ pageParam }) => (await fetchPage(pageParam, pageParam + PAGE - 1)).data,
+    queryFn: async ({ pageParam }) => (await fetchPage(pageParam, pageParam + size - 1)).data,
     initialPageParam: 0,
-    getNextPageParam: (last, pages) => (last.length === PAGE ? pages.length * PAGE : undefined),
+    getNextPageParam: (last, pages) => (last.length === size ? pages.length * size : undefined),
   });
 }
 
 export function useOffers(list: OfferList) {
   return usePages<Offer>(['offers', list], (from, to) => {
-    const offers = server().from('offers').select(`*, ${ASKED}`);
+    const offers = server().from('offers').select(OFFER);
     const filtered = {
       suggested: () =>
         offers
@@ -58,14 +68,14 @@ export function useOffer(id: string) {
   return useQuery({
     queryKey: ['offers', 'one', id],
     queryFn: async () =>
-      (await server().from('offers').select(`*, ${ASKED}`).eq('id', id).maybeSingle().throwOnError()).data,
+      (await server().from('offers').select(OFFER).eq('id', id).maybeSingle().throwOnError()).data,
   });
 }
 
 export function useOwnJobs(list: 'open' | 'closed') {
   return usePages<OwnJob>(['jobs', list], (from, to) => {
     const now = new Date().toISOString();
-    const jobs = server().from('jobs').select(`*, ${ASKED}, matches (count)`);
+    const jobs = server().from('jobs').select(OWN_JOB);
     const filtered =
       list === 'open'
         ? jobs.is('closed_at', null).gt('begins_at', now).order('begins_at')
@@ -79,12 +89,11 @@ export function useOwnJob(id = '') {
     queryKey: ['jobs', 'one', id],
     enabled: !!id,
     queryFn: async (): Promise<OwnJob | null> =>
-      (await server().from('jobs').select(`*, ${ASKED}, matches (count)`).eq('id', id).maybeSingle().throwOnError())
-        .data,
+      (await server().from('jobs').select(OWN_JOB).eq('id', id).maybeSingle().throwOnError()).data,
   });
 }
 
-export function isOpen(job: OwnJob) {
+export function isOpen(job: Pick<JobRow, 'closed_at' | 'begins_at'>) {
   return !job.closed_at && new Date(job.begins_at) > new Date();
 }
 
@@ -92,6 +101,11 @@ export function isOpen(job: OwnJob) {
 export function endOf(job: OwnJob | Offer) {
   const wasClosed = ('closed_at' in job && job.closed_at) || new Date(job.begins_at) > new Date();
   return wasClosed ? 'job.closed' : 'job.started';
+}
+
+/** La negociación abierta o el acuerdo de un trabajo. Hay una sola a la vez. */
+export function activeDeal({ deals }: Deals) {
+  return deals.find(({ status }) => status !== 'ended');
 }
 
 /** Los profesionales interesados en un trabajo, del más compatible al menos. */
@@ -119,7 +133,7 @@ export function useNotices() {
         await server()
           .from('notifications')
           // Sin `inner` llegarían avisos de trabajos que ya empezaron y que el profesional no puede abrir.
-          .select(`*, jobs!inner (starts_on, ${ASKED}), worker_profiles (profiles (full_name))`)
+          .select(`*, jobs!inner (starts_on, ${ASKED}), worker_profiles (profiles (full_name)), deals (other_name)`)
           .order('created_at', { ascending: false })
           .limit(NOTICES)
           .throwOnError()
@@ -127,17 +141,21 @@ export function useNotices() {
   });
 }
 
-/** Marca como leídos los avisos que la persona llegó a ver. */
-export async function markNoticesRead() {
-  const notices = queryClient.getQueryData<{ id: number; read_at: string | null }[]>(['notices']) ?? [];
-  const unread = notices.filter(({ read_at }) => !read_at).map(({ id }) => id);
+type NoticeRow = Schema['Tables']['notifications']['Row'];
+
+/** Da por leídos los avisos de una negociación o, con null, los que no son de ninguna. */
+export async function markNoticesRead(dealId: string | null) {
+  const notices = queryClient.getQueryData<NoticeRow[]>(['notices']) ?? [];
+  const unread = notices
+    .filter(({ negotiation_id, read_at }) => negotiation_id === dealId && !read_at)
+    .map(({ id }) => id);
   if (!unread.length) return;
   await server().from('notifications').update({ read_at: new Date().toISOString() }).in('id', unread);
   await queryClient.invalidateQueries({ queryKey: ['notices'] });
 }
 
 /** Todo cambio puede mover un trabajo de lista, así que después se pide todo de nuevo. */
-const onSettled = () => queryClient.invalidateQueries();
+export const onSettled = () => queryClient.invalidateQueries();
 
 const DECIDE = ['decide'];
 
@@ -160,6 +178,17 @@ export function useAnswered() {
   });
 }
 
+/** Las fechas, el horario y el pago, como los reciben las funciones del servidor. */
+export const termArgs = (job: Schedule & Pay) => ({
+  p_starts_on: job.starts_on,
+  p_ends_on: job.ends_on,
+  p_weekdays: job.weekdays,
+  p_starts_at: job.starts_at,
+  p_ends_at: job.ends_at,
+  p_pay_unit: job.pay_unit,
+  p_pay_cents: job.pay_cents,
+});
+
 export function usePublish() {
   return useMutation({
     mutationFn: async (job: Job) => {
@@ -167,15 +196,9 @@ export function usePublish() {
         .rpc('publish_job', {
           p_id: job.id,
           p_zone_id: job.zone_id,
-          p_starts_on: job.starts_on,
-          p_ends_on: job.ends_on,
-          p_weekdays: job.weekdays,
-          p_starts_at: job.starts_at,
-          p_ends_at: job.ends_at,
-          p_pay_unit: job.pay_unit,
-          p_pay_cents: job.pay_cents,
           p_skills: job.job_skills,
           p_details: job.details,
+          ...termArgs(job),
         })
         .throwOnError();
     },
@@ -190,6 +213,11 @@ export function useCloseJob() {
     },
     onSettled,
   });
+}
+
+/** Las negociaciones con algo que la persona todavía no vio. */
+export function useUnreadDeals() {
+  return useNotices().data?.flatMap(({ negotiation_id, read_at }) => (read_at ? [] : [negotiation_id])) ?? [];
 }
 
 /** El servidor dice que algo cambió, sin decir qué: la app lo vuelve a pedir con sus permisos. */

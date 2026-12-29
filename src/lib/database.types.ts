@@ -5,7 +5,27 @@ export type Database = {
   
   "public": {
           Tables: {
-            "employer_profiles": {
+            "contacts": {
+                  Row: {
+                    "phone": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "phone": string,"user_id": string
+                  }
+                  Update: {
+                    "phone"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contacts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"employer_profiles": {
                   Row: {
                     "about": string,"company_name": string | null,"kind": Database["public"]['Enums']["employer_kind"],"role": Database["public"]['Enums']["user_role"],"user_id": string,"zone_id": string
                   }
@@ -40,6 +60,32 @@ isOneToOne: false
       columns: ["zone_id"]
 isOneToOne: false
       referencedRelation: "zones"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"job_addresses": {
+                  Row: {
+                    "address": string,"job_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address": string,"job_id": string
+                  }
+                  Update: {
+                    "address"?: string,"job_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_addresses_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: true
+      referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_addresses_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: true
+      referencedRelation: "offers"
       referencedColumns: ["id"]
     }
                   ]
@@ -139,6 +185,38 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"messages": {
+                  Row: {
+                    "body": string,"created_at": string,"id": string,"kind": Database["public"]['Enums']["message_kind"],"negotiation_id": string,"sender_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"created_at"?: string,"id": string,"kind": Database["public"]['Enums']["message_kind"],"negotiation_id": string,"sender_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["message_kind"],"negotiation_id"?: string,"sender_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_negotiation_id_fkey"
+      columns: ["negotiation_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_negotiation_id_fkey"
+      columns: ["negotiation_id"]
+isOneToOne: false
+      referencedRelation: "negotiations"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "messages_sender_id_fkey"
+      columns: ["sender_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"minimum_wages": {
                   Row: {
                     "hour_cents": number,"valid_from": string
@@ -153,16 +231,66 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"notifications": {
+                },"negotiations": {
                   Row: {
-                    "count": number,"created_at": string,"id": number,"job_id": string,"kind": Database["public"]['Enums']["notification_kind"],"read_at": string | null,"user_id": string,"worker_id": string | null
+                    "employer_id": string,"id": string,"job_id": string,"proposal_id": string | null,"respond_by": string | null,"status": Database["public"]['Enums']["negotiation_status"],"updated_at": string,"worker_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "count"?: number,"created_at"?: string,"id"?: never,"job_id": string,"kind": Database["public"]['Enums']["notification_kind"],"read_at"?: string | null,"user_id": string,"worker_id"?: string | null
+                    "employer_id": string,"id"?: string,"job_id": string,"proposal_id"?: string | null,"respond_by"?: string | null,"status"?: Database["public"]['Enums']["negotiation_status"],"updated_at"?: string,"worker_id": string
                   }
                   Update: {
-                    "count"?: number,"created_at"?: string,"id"?: never,"job_id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"read_at"?: string | null,"user_id"?: string,"worker_id"?: string | null
+                    "employer_id"?: string,"id"?: string,"job_id"?: string,"proposal_id"?: string | null,"respond_by"?: string | null,"status"?: Database["public"]['Enums']["negotiation_status"],"updated_at"?: string,"worker_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "negotiations_employer_id_fkey"
+      columns: ["employer_id"]
+isOneToOne: false
+      referencedRelation: "employer_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "negotiations_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "negotiations_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "negotiations_job_id_worker_id_fkey"
+      columns: ["job_id","worker_id"]
+isOneToOne: true
+      referencedRelation: "applicants"
+      referencedColumns: ["job_id","worker_id"]
+    },{
+      foreignKeyName: "negotiations_job_id_worker_id_fkey"
+      columns: ["job_id","worker_id"]
+isOneToOne: true
+      referencedRelation: "matches"
+      referencedColumns: ["job_id","worker_id"]
+    },{
+      foreignKeyName: "negotiations_proposal_id_fkey"
+      columns: ["proposal_id"]
+isOneToOne: true
+      referencedRelation: "proposals"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "count": number,"created_at": string,"id": number,"job_id": string,"kind": Database["public"]['Enums']["notification_kind"],"negotiation_id": string | null,"read_at": string | null,"user_id": string,"worker_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "count"?: number,"created_at"?: string,"id"?: never,"job_id": string,"kind": Database["public"]['Enums']["notification_kind"],"negotiation_id"?: string | null,"read_at"?: string | null,"user_id": string,"worker_id"?: string | null
+                  }
+                  Update: {
+                    "count"?: number,"created_at"?: string,"id"?: never,"job_id"?: string,"kind"?: Database["public"]['Enums']["notification_kind"],"negotiation_id"?: string | null,"read_at"?: string | null,"user_id"?: string,"worker_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -176,6 +304,18 @@ isOneToOne: false
       columns: ["job_id"]
 isOneToOne: false
       referencedRelation: "offers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_negotiation_id_fkey"
+      columns: ["negotiation_id"]
+isOneToOne: false
+      referencedRelation: "deals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "notifications_negotiation_id_fkey"
+      columns: ["negotiation_id"]
+isOneToOne: false
+      referencedRelation: "negotiations"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "notifications_user_id_fkey"
@@ -224,6 +364,26 @@ isOneToOne: true
                   }
                   Relationships: [
                     
+                  ]
+                },"proposals": {
+                  Row: {
+                    "begins_at": string,"ends_at": string,"ends_on": string,"id": string,"pay_cents": number,"pay_unit": Database["public"]['Enums']["pay_unit"],"starts_at": string,"starts_on": string,"weekdays": (number)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "begins_at"?: never,"ends_at": string,"ends_on": string,"id": string,"pay_cents": number,"pay_unit": Database["public"]['Enums']["pay_unit"],"starts_at": string,"starts_on": string,"weekdays": (number)[]
+                  }
+                  Update: {
+                    "begins_at"?: never,"ends_at"?: string,"ends_on"?: string,"id"?: string,"pay_cents"?: number,"pay_unit"?: Database["public"]['Enums']["pay_unit"],"starts_at"?: string,"starts_on"?: string,"weekdays"?: (number)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "proposals_id_fkey"
+      columns: ["id"]
+isOneToOne: true
+      referencedRelation: "messages"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"skills": {
                   Row: {
@@ -374,6 +534,56 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     }
                   ]
+                },"deals": {
+                  Row: {
+                    "employer_id": string,"id": string,"job_id": string,"other_name": string | null,"proposal_id": string | null,"proposed_by": string | null,"respond_by": string | null,"status": Database["public"]['Enums']["negotiation_status"],"updated_at": string,"worker_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "messages_sender_id_fkey"
+      columns: ["proposed_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "negotiations_employer_id_fkey"
+      columns: ["employer_id"]
+isOneToOne: false
+      referencedRelation: "employer_profiles"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "negotiations_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "jobs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "negotiations_job_id_fkey"
+      columns: ["job_id"]
+isOneToOne: false
+      referencedRelation: "offers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "negotiations_job_id_worker_id_fkey"
+      columns: ["job_id","worker_id"]
+isOneToOne: true
+      referencedRelation: "applicants"
+      referencedColumns: ["job_id","worker_id"]
+    },{
+      foreignKeyName: "negotiations_job_id_worker_id_fkey"
+      columns: ["job_id","worker_id"]
+isOneToOne: true
+      referencedRelation: "matches"
+      referencedColumns: ["job_id","worker_id"]
+    },{
+      foreignKeyName: "negotiations_proposal_id_fkey"
+      columns: ["proposal_id"]
+isOneToOne: true
+      referencedRelation: "proposals"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"offers": {
                   Row: {
                     "begins_at": string,"compatible": boolean | null,"decided_at": string | null,"details": string,"employer_about": string,"employer_kind": Database["public"]['Enums']["employer_kind"],"employer_name": string | null,"ends_at": string,"ends_on": string,"id": string,"km": number | null,"missing_skills": (string)[],"missing_slots": (string)[],"open": boolean | null,"pay_cents": number,"pay_unit": Database["public"]['Enums']["pay_unit"],"score": number | null,"starts_at": string,"starts_on": string,"status": Database["public"]['Enums']["match_status"],"too_far": boolean,"weekdays": (number)[],"zone_id": string
@@ -411,14 +621,26 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "close_job":
+            "accept_proposal":
+{ Args: { "p_address"?: string,"p_phone": string,"p_proposal_id": string }; Returns: undefined
+                           },
+"choose_worker":
+{ Args: { "p_job_id": string,"p_worker_id": string }; Returns: string
+                           },
+"close_job":
 { Args: { "p_job_id": string }; Returns: undefined
                            },
 "decide":
 { Args: { "p_job_id": string,"p_status": Database["public"]['Enums']["match_status"] }; Returns: undefined
                            },
+"end_negotiation":
+{ Args: { "p_negotiation_id": string }; Returns: undefined
+                           },
 "ping":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"propose":
+{ Args: { "p_address"?: string,"p_ends_at": string,"p_ends_on": string,"p_id": string,"p_negotiation_id": string,"p_pay_cents": number,"p_pay_unit": Database["public"]['Enums']["pay_unit"],"p_phone": string,"p_starts_at": string,"p_starts_on": string,"p_weekdays": (number)[] }; Returns: undefined
                            },
 "publish_job":
 { Args: { "p_details"?: string,"p_ends_at": string,"p_ends_on": string,"p_id": string,"p_pay_cents": number,"p_pay_unit": Database["public"]['Enums']["pay_unit"],"p_skills": Json,"p_starts_at": string,"p_starts_on": string,"p_weekdays": (number)[],"p_zone_id": string }; Returns: undefined
@@ -428,10 +650,13 @@ isOneToOne: false
                            },
 "save_worker_profile":
 { Args: { "p_about"?: string,"p_availability": Json,"p_birth_date": string,"p_full_name": string,"p_max_distance_km"?: number,"p_skills": Json,"p_zone_id": string }; Returns: undefined
+                           },
+"send_message":
+{ Args: { "p_body": string,"p_id": string,"p_negotiation_id": string }; Returns: undefined
                            }
           }
           Enums: {
-            "day_shift": "morning"|"afternoon"|"night","employer_kind": "person"|"company","match_status": "pending"|"interested"|"dismissed","notification_kind": "new_job"|"workers_found"|"interest"|"job_closed","pay_unit": "hour"|"day"|"month","skill_level": "basic"|"intermediate"|"advanced","user_role": "worker"|"employer"
+            "day_shift": "morning"|"afternoon"|"night","employer_kind": "person"|"company","match_status": "pending"|"interested"|"dismissed","message_kind": "chosen"|"message"|"proposal"|"agreed"|"ended","negotiation_status": "open"|"agreed"|"ended","notification_kind": "new_job"|"workers_found"|"interest"|"job_closed"|"chosen"|"message"|"proposal"|"agreed"|"ended","pay_unit": "hour"|"day"|"month","skill_level": "basic"|"intermediate"|"advanced","user_role": "worker"|"employer"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -547,7 +772,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "day_shift": ["morning", "afternoon", "night"],"employer_kind": ["person", "company"],"match_status": ["pending", "interested", "dismissed"],"notification_kind": ["new_job", "workers_found", "interest", "job_closed"],"pay_unit": ["hour", "day", "month"],"skill_level": ["basic", "intermediate", "advanced"],"user_role": ["worker", "employer"]
+            "day_shift": ["morning", "afternoon", "night"],"employer_kind": ["person", "company"],"match_status": ["pending", "interested", "dismissed"],"message_kind": ["chosen", "message", "proposal", "agreed", "ended"],"negotiation_status": ["open", "agreed", "ended"],"notification_kind": ["new_job", "workers_found", "interest", "job_closed", "chosen", "message", "proposal", "agreed", "ended"],"pay_unit": ["hour", "day", "month"],"skill_level": ["basic", "intermediate", "advanced"],"user_role": ["worker", "employer"]
           }
         }
 } as const

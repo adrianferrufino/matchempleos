@@ -17,6 +17,9 @@ export function formatMoney(cents: number) {
   });
 }
 
+/** Los límites, para explicarlos si alguien se pasa. */
+export const payLimits = { min: formatMoney(MIN_PAY_CENTS), max: formatMoney(MAX_PAY_CENTS) };
+
 /** Mientras se escribe, los centavos entran por la derecha, como en las apps de los bancos: "18050" → "180,50". */
 export function formatAmount(cents: number) {
   return cents ? (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : '';

@@ -1,8 +1,9 @@
 import { usePathname } from 'expo-router';
 import Bell from 'lucide-react-native/icons/bell';
 import Briefcase from 'lucide-react-native/icons/briefcase';
+import Handshake from 'lucide-react-native/icons/handshake';
 import User from 'lucide-react-native/icons/user';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 import { useLanguage } from '@/i18n';
 import { useNotices } from '@/lib/jobs';
@@ -14,17 +15,21 @@ import { Touchable } from './touchable';
 
 const tabs = [
   { href: '/trabalhos', icon: Briefcase, label: 'tabs.jobs' },
+  { href: '/acordos', icon: Handshake, label: 'tabs.deals' },
   { href: '/avisos', icon: Bell, label: 'tabs.notices' },
   { href: '/perfil', icon: User, label: 'tabs.profile' },
 ] as const;
 
 const currentState = Platform.OS === 'web' ? { 'aria-current': 'page' } : { 'aria-selected': true };
 
-/** Las tres partes de la app: abajo en el teléfono y arriba en pantallas anchas. */
+const MIN_TAB_WIDTH = 64;
+
+/** Las partes de la app: abajo en el teléfono y arriba en pantallas anchas. Con letra muy grande van en dos filas. */
 export function TabBar() {
   const { t } = useLanguage();
   const pathname = usePathname();
   const isWide = useIsWide();
+  const { fontScale } = useWindowDimensions();
   const unread = useNotices().data?.filter(({ read_at }) => !read_at).length ?? 0;
 
   return (
@@ -40,7 +45,7 @@ export function TabBar() {
             href={href}
             aria-label={badge ? t('tabs.unread', { count: unread }) : t(label)}
             {...(current && currentState)}
-            style={[styles.tab, isWide && styles.wide, current && styles.current]}
+            style={[styles.tab, { flexBasis: MIN_TAB_WIDTH * fontScale }, isWide && styles.wide, current && styles.current]}
           >
             <View>
               <Icon color={color} size={22} />
@@ -65,6 +70,7 @@ export function TabBar() {
 const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.xs,
     padding: spacing.xs,
     borderWidth: 1,
@@ -73,7 +79,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tab: {
-    flex: 1,
+    flexGrow: 1,
     minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',

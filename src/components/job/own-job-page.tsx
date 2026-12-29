@@ -3,13 +3,14 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { Panel, ProblemText } from '@/components/form';
+import { DealLink } from '@/components/deal/link';
 import { LinkRow } from '@/components/link-row';
 import { Notice, QueryView } from '@/components/query-view';
+import { Question } from '@/components/question';
 import { Screen } from '@/components/screen';
 import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { endOf, isOpen, useApplicants, useCloseJob, useOwnJob, type OwnJob } from '@/lib/jobs';
+import { activeDeal, endOf, isOpen, useApplicants, useCloseJob, useOwnJob, type OwnJob } from '@/lib/jobs';
 import { spacing, text } from '@/theme';
 
 import { Cell, JobCard } from './card';
@@ -24,7 +25,7 @@ function Applicants({ job }: { job: OwnJob }) {
       {(people) =>
         people.length ? (
           people.map(({ worker_id: id, km, score, worker_profiles: { profiles: person, worker_skills: skills } }) => (
-            <LinkRow key={id} href={{ pathname: '/profissional', params: { id } }}>
+            <LinkRow key={id} href={{ pathname: '/profissional', params: { id, trabalho: job.id } }}>
               <View style={styles.skills}>
                 <SkillReasons
                   asked={job.job_skills}
@@ -46,31 +47,13 @@ function Applicants({ job }: { job: OwnJob }) {
   );
 }
 
-/** Pregunta antes de encerrar, porque no se puede deshacer. */
-function CloseQuestion({ id, onDone }: { id: string; onDone: () => void }) {
-  const { t } = useLanguage();
-  const { mutate, isPending, isError } = useCloseJob();
-  return (
-    <Panel>
-      <Text role="alert" style={text.body}>
-        {t('ownJobs.closeQuestion')}
-      </Text>
-      <ProblemText>{isError ? t('common.saveFailed') : null}</ProblemText>
-      <Button
-        label={t('ownJobs.closeConfirm')}
-        busy={isPending}
-        onPress={() => mutate(id, { onSuccess: onDone })}
-      />
-      <Button kind="plain" label={t('common.cancel')} onPress={onDone} />
-    </Panel>
-  );
-}
-
 function OwnJobDetails({ job, onClose }: { job: OwnJob; onClose: () => void }) {
   const { t } = useLanguage();
   const open = isOpen(job);
+  const deal = activeDeal(job);
   return (
     <>
+      {deal && <DealLink deal={deal} />}
       <JobCard
         job={job}
         headingLevel={1}
@@ -98,12 +81,20 @@ function OwnJobDetails({ job, onClose }: { job: OwnJob; onClose: () => void }) {
 export function OwnJobPage({ id }: { id: string }) {
   const { t } = useLanguage();
   const job = useOwnJob(id);
+  const close = useCloseJob();
   const [closing, setClosing] = useState(false);
+  const deal = job.data && activeDeal(job.data);
   return (
     <Screen
       narrow
       title={t('job.title')}
-      footer={closing && <CloseQuestion id={id} onDone={() => setClosing(false)} />}
+      footer={
+        closing && (
+          <Question confirmLabel={t('ownJobs.closeConfirm')} mutation={close} id={id} onDone={() => setClosing(false)}>
+            {[t('ownJobs.closeQuestion'), deal && t('ownJobs.closeDeal', { name: deal.other_name })].filter(Boolean).join(' ')}
+          </Question>
+        )
+      }
     >
       <TopBar>
         <BackButton />

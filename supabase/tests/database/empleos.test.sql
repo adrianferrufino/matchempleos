@@ -1,43 +1,7 @@
 begin;
 select plan(62);
 
-create function pg_temp.id(name text) returns uuid language sql immutable as $$ select md5(name)::uuid $$;
-
--- Lo que hace la API al recibir una petición con sesión iniciada.
-create function pg_temp.sign_in(name text) returns void language sql as $$
-  select set_config('role', 'authenticated', true),
-    set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(name), 'role', 'authenticated')::text, true);
-$$;
-
--- El próximo sábado, siempre en el futuro.
-create function pg_temp.saturday() returns date language sql stable as $$
-  select today + 1 + (13 - extract(isodow from today + 1)::int) % 7
-  from (select (now() at time zone 'America/Sao_Paulo')::date) as brasilia (today);
-$$;
-
-create function pg_temp.register(name text, zone text, max_km int, skills jsonb, slots text[]) returns void language sql as $$
-  select public.save_worker_profile(
-    name, '1990-05-20', zone, skills,
-    (select jsonb_agg(jsonb_build_object('weekday', split_part(slot, '-', 1), 'shift', split_part(slot, '-', 2)))
-     from unnest(slots) as slot),
-    'Sobre ' || name, max_km
-  );
-$$;
-
--- Un trabajo de sábado y domingo, de 8 h a 17 h, en Guará. Cada prueba cambia lo que le interesa.
-create function pg_temp.publish(
-  id uuid,
-  skills jsonb default '[{"skill_id": "pintura", "level": "intermediate", "required": true}]',
-  starts_on date default pg_temp.saturday(),
-  ends_on date default pg_temp.saturday() + 1,
-  weekdays smallint[] default '{6,7}',
-  zone text default 'guara',
-  pay_cents int default 18000
-) returns void language sql as $$
-  select public.publish_job(id, zone, starts_on, ends_on, weekdays, '08:00', '17:00', 'day', pay_cents, skills, ' Dois quartos. ');
-$$;
-
-grant execute on all functions in schema pg_temp to authenticated;
+\ir ../ayudas.psql
 
 -- Se cuentan personas y avisos, así que se parte sin los datos que haya. El `rollback` del final los devuelve.
 delete from auth.users;
@@ -242,9 +206,8 @@ select throws_ok('select private.slots(''{1}'', ''08:00'', ''09:00'')', '42501',
 -- Reglas al publicar.
 select pg_temp.sign_in('rita');
 select throws_ok(
-  $$ select public.publish_job(gen_random_uuid(), 'guara', today, today, '{1,2,3,4,5,6,7}', '00:00', '08:00', 'day', 18000,
-       '[{"skill_id": "pintura", "level": "basic", "required": true}]')
-     from (select (now() at time zone 'America/Sao_Paulo')::date) as brasilia (today) $$,
+  $$ select public.publish_job(gen_random_uuid(), 'guara', pg_temp.today(), pg_temp.today(), '{1,2,3,4,5,6,7}', '00:00', '08:00',
+       'day', 18000, '[{"skill_id": "pintura", "level": "basic", "required": true}]') $$,
   '22023', 'El empleo tiene que empezar en el futuro', 'no se publica un empleo que ya empezó'
 );
 select throws_ok(

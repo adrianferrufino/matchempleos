@@ -24,6 +24,7 @@ const job = {
   pay_cents: 18000,
   details: '',
   job_skills: [{ skill_id: 'pintura', level: 'basic', required: true }],
+  deals: [],
 };
 
 it('en el teléfono, un profesional responde a una tarjeta y puede deshacerlo', async () => {

@@ -2,16 +2,27 @@ import { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
+import { useDealTexts } from '@/components/deal/texts';
+import { SaveProblem } from '@/components/form';
 import { Loading, Notice, QueryView } from '@/components/query-view';
 import { Screen } from '@/components/screen';
 import { Segments } from '@/components/segments';
 import { TabBar } from '@/components/tab-bar';
 import { LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { endOf, useAnswered, useDecide, useOffers, type Decision, type Offer, type OfferList } from '@/lib/jobs';
+import {
+  activeDeal,
+  endOf,
+  useAnswered,
+  useDecide,
+  useOffers,
+  type Decision,
+  type Offer,
+  type OfferList,
+} from '@/lib/jobs';
 import { bento, colors, spacing, text } from '@/theme';
 
-import { AnswerButtons, AnswerProblem } from './answer';
+import { AnswerButtons } from './answer';
 import { JobRow, PagedList } from './lists';
 import { OfferCard } from './offer';
 import { SwipeCard, type SwipeHandle } from './swipe-card';
@@ -19,7 +30,10 @@ import { useJobTexts } from './texts';
 
 function OfferRow({ offer }: { offer: Offer }) {
   const { t } = useLanguage();
+  const dealTexts = useDealTexts();
+  const deal = activeDeal(offer);
   const state = () => {
+    if (deal) return { label: dealTexts.title(deal), color: colors.primary };
     if (!offer.open) return { label: t(endOf(offer)), color: colors.textMuted };
     if (offer.status === 'interested') return { label: t('offers.marked'), color: colors.primary };
     if (offer.compatible) return { label: t('fit.score', { score: offer.score }), color: colors.primary };
@@ -98,7 +112,7 @@ export function WorkerJobs() {
 
       {inCards ? (
         <>
-          <AnswerProblem error={decide.error} />
+          <SaveProblem error={decide.error} gone="job.gone" />
           {last && <LastAnswer decision={last} onUndo={() => undo(last)} />}
           <QueryView query={offers}>
             {() => {

@@ -1,10 +1,12 @@
 import type { Href } from 'expo-router';
 import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import type { ComponentType, PropsWithChildren } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { bento, colors, spacing } from '@/theme';
+import { useLanguage } from '@/i18n';
+import { bento, colors, spacing, text } from '@/theme';
 
+import { useJobTexts } from './job/texts';
 import { Touchable } from './touchable';
 
 type LinkRowProps = PropsWithChildren<{
@@ -29,6 +31,17 @@ export function LinkRow({ href, icon: Icon, unread, children }: LinkRowProps) {
   );
 }
 
+/** Cuándo pasó algo, y si la persona todavía no lo vio. */
+export function Moment({ instant, unread }: { instant: string; unread: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <Text style={text.small}>
+      {unread && <Text style={styles.new}>{t('notices.unread')} · </Text>}
+      {useJobTexts().moment(instant)}
+    </Text>
+  );
+}
+
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
@@ -41,6 +54,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.sheet,
   },
   unread: { borderColor: colors.primary },
+  new: { color: colors.primary, fontWeight: '700' },
   icon: {
     width: 48,
     height: 48,

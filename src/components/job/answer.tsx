@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { ProblemText } from '@/components/form';
 import { useLanguage } from '@/i18n';
 import { spacing, text } from '@/theme';
 
@@ -32,13 +31,6 @@ export function AnswerButtons({ onAnswer, busy, canDismiss = true }: AnswerButto
       </View>
     </View>
   );
-}
-
-/** Explica por qué no se guardó una respuesta. P0002 es lo que devuelve `decide` si el trabajo ya no está abierto. */
-export function AnswerProblem({ error }: { error: Error | null }) {
-  const { t } = useLanguage();
-  if (!error) return null;
-  return <ProblemText>{t('code' in error && error.code === 'P0002' ? 'job.gone' : 'common.saveFailed')}</ProblemText>;
 }
 
 const styles = StyleSheet.create({

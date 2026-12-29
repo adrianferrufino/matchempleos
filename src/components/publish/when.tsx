@@ -14,10 +14,28 @@ import { spacing, text } from '@/theme';
 import { Calendar } from './calendar';
 import type { StepProps } from './types';
 
-export function When({ draft, onChange, problems }: StepProps) {
+export function When(props: StepProps) {
+  const { draft, onChange, problems } = props;
+  const { t } = useLanguage();
+  const { zones } = useAccount().catalog;
+  return (
+    <>
+      <ZonePicker
+        zones={zones.filter(({ allows_jobs }) => allows_jobs)}
+        zoneId={draft.zone_id}
+        onChoose={(zone_id) => onChange({ zone_id })}
+        notFound={t('profile.zoneNotFoundEmployer')}
+        problem={problems.zone_id && t(problems.zone_id)}
+      />
+      <Dates {...props} />
+    </>
+  );
+}
+
+/** Los días y el horario. */
+export function Dates({ draft, onChange, problems }: StepProps) {
   const { t } = useLanguage();
   const texts = useJobTexts();
-  const { zones } = useAccount().catalog;
   const job = toJob(draft);
   const included = daysBetween(draft.starts_on, draft.ends_on).map(weekdayOf);
 
@@ -28,14 +46,6 @@ export function When({ draft, onChange, problems }: StepProps) {
 
   return (
     <>
-      <ZonePicker
-        zones={zones.filter(({ allows_jobs }) => allows_jobs)}
-        zoneId={draft.zone_id}
-        onChoose={(zone_id) => onChange({ zone_id })}
-        notFound={t('profile.zoneNotFoundEmployer')}
-        problem={problems.zone_id && t(problems.zone_id)}
-      />
-
       <View style={styles.group}>
         <Text role="heading" aria-level={2} style={text.heading}>
           {t('publish.days')}

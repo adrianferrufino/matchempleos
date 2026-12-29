@@ -21,9 +21,9 @@ async function createAccount(request: APIRequestContext) {
   const email = newEmail();
   await client.auth.signUp({ email, password: PASSWORD });
   await request.get(await lastLink(request, email), { maxRedirects: 0 });
-  const { error } = await client.auth.signInWithPassword({ email, password: PASSWORD });
+  const { data, error } = await client.auth.signInWithPassword({ email, password: PASSWORD });
   if (error) throw error;
-  return { client, email };
+  return { client, email, id: data.user.id };
 }
 
 /** Un profesional de Guará que puede trabajar siempre. */
@@ -49,6 +49,11 @@ export async function createWorker(
   return account;
 }
 
+type Account = Awaited<ReturnType<typeof createAccount>>;
+
+export const markInterest = ({ client }: Account, jobId: string) =>
+  client.rpc('decide', { p_job_id: jobId, p_status: 'interested' }).throwOnError();
+
 /** Una empresa de Guará que publica trabajos para la semana que viene. */
 export async function createEmployer(request: APIRequestContext, company: string) {
   const account = await createAccount(request);
@@ -63,9 +68,10 @@ export async function createEmployer(request: APIRequestContext, company: string
     })
     .throwOnError();
   const publish = async (skill: string, changes: Partial<Args['publish_job']['Args']> = {}) => {
+    const id = crypto.randomUUID();
     await account.client
       .rpc('publish_job', {
-        p_id: crypto.randomUUID(),
+        p_id: id,
         p_zone_id: 'guara',
         p_starts_on: nextWeek,
         p_ends_on: nextWeek,
@@ -79,11 +85,14 @@ export async function createEmployer(request: APIRequestContext, company: string
         ...changes,
       })
       .throwOnError();
+    return id;
   };
+  const choose = async (jobId: string, worker: Account) =>
+    (await account.client.rpc('choose_worker', { p_job_id: jobId, p_worker_id: worker.id }).throwOnError()).data;
   /** Para que lo publicado no aparezca en otra corrida de las pruebas. */
   const closeAll = async () => {
     const { data } = await account.client.from('jobs').select('id').is('closed_at', null).throwOnError();
     await Promise.all(data.map(({ id }) => account.client.rpc('close_job', { p_job_id: id })));
   };
-  return { ...account, publish, closeAll };
+  return { ...account, publish, choose, closeAll };
 }

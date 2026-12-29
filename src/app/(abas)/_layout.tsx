@@ -8,6 +8,7 @@ export default function TabsLayout() {
   return (
     <Tabs tabBar={() => null} backBehavior="initialRoute" screenOptions={{ headerShown: false }}>
       <Tabs.Screen name="trabalhos" />
+      <Tabs.Screen name="acordos" />
       <Tabs.Screen name="avisos" />
       <Tabs.Screen name="perfil/index" />
     </Tabs>

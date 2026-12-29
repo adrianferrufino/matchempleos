@@ -14,13 +14,16 @@ type FormScreenProps = PropsWithChildren<{
   /** Va encima del título: en qué paso está. */
   progress?: string;
   submitLabel: string;
+  /** Lo que hay que corregir antes de enviar. */
+  problem?: string | null;
   failedText?: string;
   /** Devuelve false si no se pudo guardar. */
   onSubmit: () => void | Promise<boolean>;
 }>;
 
 /** Pantalla con una hoja para llenar y su botón siempre a la vista. */
-export function FormScreen({ title, progress, submitLabel, failedText, onSubmit, children }: FormScreenProps) {
+export function FormScreen(props: FormScreenProps) {
+  const { title, progress, submitLabel, problem, failedText, onSubmit, children } = props;
   const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -39,7 +42,7 @@ export function FormScreen({ title, progress, submitLabel, failedText, onSubmit,
       title={title}
       footer={
         <>
-          <ProblemText>{failed ? (failedText ?? t('common.saveFailed')) : null}</ProblemText>
+          <ProblemText>{problem ?? (failed ? (failedText ?? t('common.saveFailed')) : null)}</ProblemText>
           <Button label={submitLabel} busy={busy} onPress={submit} />
         </>
       }

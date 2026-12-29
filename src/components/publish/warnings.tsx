@@ -44,8 +44,8 @@ export function PayWarnings({ job }: { job: Job }) {
 /** Quien contrata para su casa puede estar creando, sin saberlo, un empleo doméstico. */
 export function HomeWorkWarning({ job }: { job: Job }) {
   const { t } = useLanguage();
-  const { kind } = useAccount().profile;
-  if (kind !== 'person' || job.weekdays.length <= MAX_HOME_DAYS) return null;
+  const { role, kind } = useAccount().profile;
+  if (role !== 'employer' || kind !== 'person' || job.weekdays.length <= MAX_HOME_DAYS) return null;
   return <Warning>{t('publish.homeWork')}</Warning>;
 }
 

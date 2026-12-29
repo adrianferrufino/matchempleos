@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
-import { Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Bento, Half, Row } from '@/components/bento';
+import { ChooseWorker } from '@/components/deal/choose';
 import { IdentityTile } from '@/components/profile/identity';
 import { AvailabilityTile, SkillsTile, ZoneTile } from '@/components/profile/tiles';
 import { Notice, QueryView } from '@/components/query-view';
@@ -11,21 +12,33 @@ import { LoadingScreen, Screen } from '@/components/screen';
 import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
 import { pt } from '@/i18n/pt';
+import { useOwnJob } from '@/lib/jobs';
 import { fetchProfile } from '@/lib/profile';
 import { useSession } from '@/lib/session';
 import { server } from '@/lib/supabase';
-import { text } from '@/theme';
+import { spacing } from '@/theme';
 
 export function generateMetadata(): Metadata {
   return { title: pt.profile.worker };
 }
 
 /** El perfil de un profesional interesado, como lo ve quien publicó el trabajo. */
-function WorkerPage({ id }: { id: string }) {
+function WorkerPage({ id, jobId }: { id: string; jobId?: string }) {
   const { t } = useLanguage();
   const query = useQuery({ queryKey: ['profile', id], queryFn: () => fetchProfile(server(), id) });
+  const job = useOwnJob(jobId).data;
   return (
-    <Screen title={t('profile.worker')}>
+    <Screen
+      title={t('profile.worker')}
+      footer={
+        query.data &&
+        job && (
+          <View style={styles.actions}>
+            <ChooseWorker job={job} workerId={id} name={query.data.fullName} />
+          </View>
+        )
+      }
+    >
       <TopBar>
         <BackButton />
         <LanguageButton />
@@ -33,23 +46,20 @@ function WorkerPage({ id }: { id: string }) {
       <QueryView query={query}>
         {(profile) =>
           profile ? (
-            <>
-              <Bento>
-                <Half>
-                  <IdentityTile profile={profile} />
-                </Half>
-                <Half>
-                  <Row>
-                    <SkillsTile profile={profile} />
-                    <>
-                      <ZoneTile profile={profile} />
-                      <AvailabilityTile profile={profile} />
-                    </>
-                  </Row>
-                </Half>
-              </Bento>
-              <Text style={text.small}>{t('profile.choosing')}</Text>
-            </>
+            <Bento>
+              <Half>
+                <IdentityTile profile={profile} />
+              </Half>
+              <Half>
+                <Row>
+                  <SkillsTile profile={profile} />
+                  <>
+                    <ZoneTile profile={profile} />
+                    <AvailabilityTile profile={profile} />
+                  </>
+                </Row>
+              </Half>
+            </Bento>
           ) : (
             <Notice>{t('profile.gone')}</Notice>
           )
@@ -60,7 +70,12 @@ function WorkerPage({ id }: { id: string }) {
 }
 
 export default function WorkerScreen() {
-  const { id = '' } = useLocalSearchParams<{ id: string }>();
+  // `trabalho` es el empleo para el que se lo está mirando.
+  const { id = '', trabalho } = useLocalSearchParams<{ id: string; trabalho?: string }>();
   const { session } = useSession();
-  return session.status === 'ready' ? <WorkerPage id={id} /> : <LoadingScreen />;
+  return session.status === 'ready' ? <WorkerPage id={id} jobId={trabalho} /> : <LoadingScreen />;
 }
+
+const styles = StyleSheet.create({
+  actions: { gap: spacing.s },
+});

@@ -1,9 +1,11 @@
 import type { Metadata } from 'expo-router/server';
 import Building from 'lucide-react-native/icons/building-2';
+import Phone from 'lucide-react-native/icons/phone';
 import User from 'lucide-react-native/icons/user';
 import { Text } from 'react-native';
 
 import { Bento, Half, Row, Tile } from '@/components/bento';
+import { LinkRow } from '@/components/link-row';
 import { IdentityTile } from '@/components/profile/identity';
 import { AvailabilityTile, SkillsTile, ZoneTile } from '@/components/profile/tiles';
 import { LoadingScreen, Screen } from '@/components/screen';
@@ -11,11 +13,25 @@ import { TabBar } from '@/components/tab-bar';
 import { LanguageButton, SignOutButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
 import { pt } from '@/i18n/pt';
-import { useSession } from '@/lib/session';
+import { usePerson } from '@/lib/deals';
+import { useAccount, useSession } from '@/lib/session';
 import { colors, text } from '@/theme';
 
 export function generateMetadata(): Metadata {
   return { title: pt.common.yourProfile };
+}
+
+/** El teléfono que ven los demás al cerrar un acuerdo. Aparece recién cuando la persona ya lo dio. */
+function PhoneRow() {
+  const { t } = useLanguage();
+  const phone = usePerson(useAccount().userId).data?.phone;
+  if (!phone) return null;
+  return (
+    <LinkRow href="/perfil/telefone" icon={Phone}>
+      <Text style={text.heading}>{phone}</Text>
+      <Text style={text.small}>{t('contact.shared')}</Text>
+    </LinkRow>
+  );
 }
 
 export default function ProfileScreen() {
@@ -57,6 +73,7 @@ export default function ProfileScreen() {
           )}
         </Half>
       </Bento>
+      <PhoneRow />
       {isWorker && <Text style={text.small}>{t('profile.privacy')}</Text>}
     </Screen>
   );

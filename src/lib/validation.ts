@@ -31,3 +31,24 @@ export function isAdult(isoDate: string, today = new Date()) {
 export function simplify(text: string) {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
+
+/** Los dígitos de un teléfono, sin el 0 o el +55 que algunos escriben antes del DDD. */
+function phoneDigits(text: string) {
+  const digits = text.replace(/\D/g, '').replace(/^0+/, '');
+  return (digits.length > 11 ? digits.replace(/^55/, '') : digits).slice(0, 11);
+}
+
+/** Separa las partes mientras se escribe: "61999998888" → "(61) 99999-8888". */
+export function formatPhone(text: string) {
+  const digits = phoneDigits(text);
+  const number = digits.slice(2);
+  if (!number) return digits;
+  const cut = /^[7-9]/.test(number) ? 5 : 4; // Los celulares tienen un dígito más que los fijos.
+  return `(${digits.slice(0, 2)}) ${[number.slice(0, cut), number.slice(cut)].filter(Boolean).join('-')}`;
+}
+
+/** "(61) 99999-8888" → "61999998888", o null si no es un teléfono de Brasil. La misma regla está en la tabla `contacts`. */
+export function parsePhone(text: string) {
+  const digits = phoneDigits(text);
+  return /^[1-9]{2}([7-9]\d{8}|[2-6]\d{7})$/.test(digits) ? digits : null;
+}
