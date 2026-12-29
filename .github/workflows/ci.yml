@@ -23,6 +23,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Generar los tipos de las rutas, como al abrir la app
+        run: npx expo customize tsconfig.json
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
