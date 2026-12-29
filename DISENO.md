@@ -64,6 +64,9 @@ En Android 11 o anterior no hay desenfoque: queda solo el fondo aclarado.
 | Quien empieza no queda mal parado | Dice "Ainda sem avaliações", no cero estrellas |
 | Se explica la consecuencia antes de confirmar | "O cancelamento aparece no seu perfil, e Carla pode avaliar você." |
 | Una pregunta se responde con "Não" | Nunca con "Cancelar", que se confundiría con cancelar el acuerdo |
+| Denunciar y bloquear están detrás del mismo banderín | Una sola pantalla para las dos cosas, y el botón dice cuál va a hacer. Al terminar, confirma que llegó |
+| Se dice quién se entera | "A outra pessoa não fica sabendo quem denunciou." |
+| Las reglas, la privacidad y borrar la cuenta se abren sin haber entrado | Al pie del inicio y en Perfil → Conta e ajuda |
 
 ## Textos
 

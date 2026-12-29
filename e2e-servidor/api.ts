@@ -15,8 +15,8 @@ export const nextWeek = addDays(today(), 7);
 
 type Args = Database['public']['Functions'];
 
-/** Crea una cuenta confirmada sin pasar por las pantallas. */
-async function createAccount(request: APIRequestContext) {
+/** Crea una cuenta confirmada, todavía sin perfil, sin pasar por las pantallas. */
+export async function createAccount(request: APIRequestContext) {
   const client = createClient<Database>(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } });
   const email = newEmail();
   await client.auth.signUp({ email, password: PASSWORD });

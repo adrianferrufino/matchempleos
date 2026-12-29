@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 import { newEmail, PASSWORD } from './api';
-import { follow, link, press, signIn, title } from './app';
+import { button, follow, link, press, signIn, title } from './app';
 import { lastLink } from './correo';
 
 test.use({ locale: 'pt-BR' });
@@ -65,6 +65,12 @@ test('un profesional se registra, completa su perfil, lo edita y vuelve a entrar
   await title(page, 'Quando você pode trabalhar?');
   await press(page, 'Manhã, a semana toda');
   await press(page, 'Domingo, Manhã');
+
+  // Antes de terminar puede leer lo que acepta, sin perder lo que llenó.
+  await follow(page, 'Regras de uso');
+  await title(page, 'Regras de uso');
+  await page.goBack();
+  await expect(button(page, 'Segunda, Manhã')).toHaveAttribute('aria-pressed', 'true');
   await press(page, 'Concluir');
 
   await title(page, 'Trabalhos');

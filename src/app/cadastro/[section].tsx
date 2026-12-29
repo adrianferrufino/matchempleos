@@ -1,6 +1,8 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
+import { Text } from 'react-native';
 
+import { LegalLinks } from '@/components/legal-links';
 import { SectionForm } from '@/components/profile/section-form';
 import { LoadingScreen } from '@/components/screen';
 import { useLanguage } from '@/i18n';
@@ -9,6 +11,18 @@ import { useDraft } from '@/lib/draft';
 import { saveProfile } from '@/lib/profile';
 import { sectionsByRole, type Section } from '@/lib/sections';
 import { useSession } from '@/lib/session';
+import { text } from '@/theme';
+
+/** Lo que acepta al terminar el registro. La fecha queda en `profiles.created_at`. */
+function Consent() {
+  const { t } = useLanguage();
+  return (
+    <>
+      <Text style={text.small}>{t('legal.consent')}</Text>
+      <LegalLinks />
+    </>
+  );
+}
 
 export function generateStaticParams() {
   return sectionsByRole.worker.map((section) => ({ section }));
@@ -41,6 +55,7 @@ export default function RegistrationSectionScreen() {
       onChange={(changes) => setDraft({ ...draft, ...changes })}
       progress={t('common.step', { current: index + 2, total: sections.length + 1 })}
       submitLabel={t(next ? 'common.continue' : 'profile.finish')}
+      terms={!next && <Consent />}
       onSubmit={next ? () => router.push(`/cadastro/${next}`) : finish}
     />
   );

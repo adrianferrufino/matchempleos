@@ -1,14 +1,16 @@
-import { isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { isAuthRetryableFetchError, type User } from '@supabase/supabase-js';
 import { createContext, use, useEffect, useState, type PropsWithChildren } from 'react';
 
 import { fetchCatalog, fetchProfile, type Catalog, type Profile } from './profile';
 import { queryClient } from './query';
 import { supabase } from './supabase';
 
+type SignedIn = { userId: string; email: string; catalog: Catalog };
+
 type Session =
   | { status: 'loading' | 'signedOut' | 'failed' }
-  | { status: 'needsProfile'; userId: string; catalog: Catalog }
-  | { status: 'ready'; userId: string; catalog: Catalog; profile: Profile };
+  | (SignedIn & { status: 'needsProfile' })
+  | (SignedIn & { status: 'ready'; profile: Profile });
 
 type SessionValue = {
   session: Session;
@@ -51,35 +53,33 @@ export function SessionProvider({ children }: PropsWithChildren) {
     let active = true;
     let userId: string | null | undefined; // undefined: todavía no se sabe.
 
-    const load = async (nextUserId: string | null) => {
+    const load = async (user: User | null) => {
+      const nextUserId = user?.id ?? null;
       // Supabase repite el aviso con la misma persona, por ejemplo al volver a la pestaña.
       if (!active || nextUserId === userId) return;
       userId = nextUserId;
       queryClient.clear();
-      if (!nextUserId) return setSession({ status: 'signedOut' });
+      if (!user) return setSession({ status: 'signedOut' });
       setSession({ status: 'loading' });
       let next: Session;
       try {
-        const [catalog, profile] = await withTimeout(
-          Promise.all([fetchCatalog(client), fetchProfile(client, nextUserId)]),
-        );
-        next = profile
-          ? { status: 'ready', userId: nextUserId, catalog, profile }
-          : { status: 'needsProfile', userId: nextUserId, catalog };
+        const [catalog, profile] = await withTimeout(Promise.all([fetchCatalog(client), fetchProfile(client, user.id)]));
+        const signedIn = { userId: user.id, email: user.email ?? '', catalog };
+        next = profile ? { ...signedIn, status: 'ready', profile } : { ...signedIn, status: 'needsProfile' };
       } catch (error) {
         console.warn('No se pudo cargar la cuenta:', error);
         next = { status: 'failed' };
       }
-      if (active && userId === nextUserId) setSession(next);
+      if (active && userId === user.id) setSession(next);
     };
 
     client.auth.getSession().then(({ data, error }) => {
       // Hay una sesión guardada, pero sin conexión no se pudo renovar.
       if (active && error && isAuthRetryableFetchError(error)) setSession({ status: 'failed' });
-      else load(data.session?.user.id ?? null);
+      else load(data.session?.user ?? null);
     });
     const { data } = client.auth.onAuthStateChange((event, next) => {
-      if (event !== 'INITIAL_SESSION') load(next?.user.id ?? null);
+      if (event !== 'INITIAL_SESSION') load(next?.user ?? null);
     });
     return () => {
       active = false;

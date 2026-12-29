@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Panel } from '@/components/form';
 import { PagedList } from '@/components/job/lists';
 import { useJobTexts } from '@/components/job/texts';
+import { ReportLink } from '@/components/report-link';
 import { ReputationLine } from '@/components/reputation';
 import { LoadingScreen, Screen } from '@/components/screen';
 import { StarRow } from '@/components/stars';
@@ -46,6 +47,7 @@ function Ratings({ userId }: { userId: string }) {
               <Text style={text.small}>{texts.formatDay(published_at, { month: 'long', year: 'numeric' })}</Text>
             </View>
             {!!comment && <Text style={text.body}>{comment}</Text>}
+            <ReportLink target="rating" id={id} />
           </Panel>
         )}
       </PagedList>

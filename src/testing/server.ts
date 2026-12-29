@@ -15,7 +15,7 @@ export function fakeServer(rows: Rows) {
   const channel = { on: () => channel, subscribe: () => channel };
   return {
     auth: {
-      getSession: async () => ({ data: { session: { user: { id: '1' } } }, error: null }),
+      getSession: async () => ({ data: { session: { user: { id: '1', email: 'ana@exemplo.com' } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     },
     realtime: { setAuth: async () => {} },

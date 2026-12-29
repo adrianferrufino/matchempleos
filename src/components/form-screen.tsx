@@ -1,4 +1,4 @@
-import { useState, type PropsWithChildren } from 'react';
+import { useState, type PropsWithChildren, type ReactNode } from 'react';
 import { Text } from 'react-native';
 
 import type { TranslationKey } from '@/i18n';
@@ -14,6 +14,8 @@ type FormScreenProps = PropsWithChildren<{
   /** Va encima del título: en qué paso está. */
   progress?: string;
   submitLabel: string;
+  /** Lo que se acepta al enviar. Va junto al botón. */
+  terms?: ReactNode;
   /** Lo que hay que corregir antes de enviar. */
   problem?: string | null;
   /** Qué decir si eso ya no se puede hacer, o si no se sabe por qué falló. */
@@ -25,7 +27,7 @@ type FormScreenProps = PropsWithChildren<{
 
 /** Pantalla con una hoja para llenar y su botón siempre a la vista. */
 export function FormScreen(props: FormScreenProps) {
-  const { title, progress, submitLabel, problem, gone, failed, onSubmit, children } = props;
+  const { title, progress, submitLabel, terms, problem, gone, failed, onSubmit, children } = props;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);
 
@@ -47,6 +49,7 @@ export function FormScreen(props: FormScreenProps) {
       footer={
         <>
           {problem ? <ProblemText>{problem}</ProblemText> : <SaveProblem error={error} gone={gone} failed={failed} />}
+          {terms}
           <Button label={submitLabel} busy={busy} onPress={submit} />
         </>
       }

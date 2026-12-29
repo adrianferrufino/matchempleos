@@ -51,4 +51,16 @@ test.describe('navegador en español', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     expect(problems).toEqual([]);
   });
+
+  test('sin cuenta se leen las reglas, la privacidad y cómo borrar la cuenta', async ({ page }) => {
+    const problems = watchConsole(page);
+    await page.goto('/');
+    for (const name of ['Reglas de uso', 'Privacidad', 'Borrar cuenta']) {
+      await page.getByRole('link', { name, exact: true }).click();
+      await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+      await expect(page).toHaveTitle(name);
+      await page.goBack();
+    }
+    expect(problems).toEqual([]);
+  });
 });

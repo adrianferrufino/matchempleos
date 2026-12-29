@@ -4,6 +4,7 @@ import Briefcase from 'lucide-react-native/icons/briefcase';
 import BrushCleaning from 'lucide-react-native/icons/brush-cleaning';
 import Hammer from 'lucide-react-native/icons/hammer';
 import MapPin from 'lucide-react-native/icons/map-pin';
+import Trash from 'lucide-react-native/icons/trash-2';
 import User from 'lucide-react-native/icons/user';
 import Utensils from 'lucide-react-native/icons/utensils';
 import type { ComponentType } from 'react';
@@ -11,6 +12,8 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Bento, Half, Row, Tile } from '@/components/bento';
 import { Button } from '@/components/button';
+import { IconLink } from '@/components/icon-link';
+import { LegalLinks } from '@/components/legal-links';
 import { HeroShapes } from '@/components/mosaic';
 import { Screen } from '@/components/screen';
 import { LanguageButton, TopBar } from '@/components/top-bar';
@@ -99,6 +102,9 @@ export default function HomeScreen() {
         {(status === 'failed' || status === 'notConfigured') && (
           <Text style={[text.small, styles.warning]}>{t(`server.${status}`)}</Text>
         )}
+        <LegalLinks>
+          <IconLink icon={Trash} label={t('deletion.title')} href="/excluir-conta" />
+        </LegalLinks>
       </View>
     </Screen>
   );

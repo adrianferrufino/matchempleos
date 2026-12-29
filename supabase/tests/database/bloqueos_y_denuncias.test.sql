@@ -1,5 +1,5 @@
 begin;
-select plan(55);
+select plan(56);
 
 \ir ../ayudas.psql
 
@@ -141,6 +141,12 @@ select results_eq(
   $$ values ('Bia Lima', 'Saul Reis', 'job', 'scam', 'Pediu dinheiro.', 'Dois quartos.') $$,
   'queda una sola denuncia, con una copia de lo publicado'
 );
+select lives_ok(
+  $$ select public.report(pg_temp.id('una'), 'job', pg_temp.id('de Saul 2'), 'scam', 'Pediu dinheiro.')
+     from (select public.block(pg_temp.id('saul'))) as blocked $$,
+  'tampoco falla reintentar si además lo bloqueó y ya no ve ese empleo'
+);
+select public.unblock(pg_temp.id('saul'));
 select throws_ok(
   $$ select public.report(gen_random_uuid(), 'job', pg_temp.id('abierto'), 'scam') $$, 'P0002', null, 'no se denuncia lo que no se ve'
 );

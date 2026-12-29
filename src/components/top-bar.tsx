@@ -2,13 +2,14 @@ import { router, type Href } from 'expo-router';
 import ArrowLeft from 'lucide-react-native/icons/arrow-left';
 import Languages from 'lucide-react-native/icons/languages';
 import LogOut from 'lucide-react-native/icons/log-out';
-import type { ComponentType, PropsWithChildren } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import type { PropsWithChildren } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { setLanguage, useLanguage } from '@/i18n';
 import { signOut } from '@/lib/auth';
 import { colors, spacing } from '@/theme';
 
+import { IconLink } from './icon-link';
 import { Touchable } from './touchable';
 
 export function TopBar({ children }: PropsWithChildren) {
@@ -34,26 +35,15 @@ export function BackButton() {
   );
 }
 
-type BarButtonProps = { icon: ComponentType<{ color: string; size: number }>; label: string; onPress: () => void };
-
-function BarButton({ icon: Icon, label, onPress }: BarButtonProps) {
-  return (
-    <Touchable onPress={onPress} style={styles.button}>
-      <Icon color={colors.primaryDark} size={18} />
-      <Text style={styles.label}>{label}</Text>
-    </Touchable>
-  );
-}
-
 export function SignOutButton() {
   const { t } = useLanguage();
-  return <BarButton icon={LogOut} label={t('auth.signOut')} onPress={signOut} />;
+  return <IconLink icon={LogOut} label={t('auth.signOut')} onPress={signOut} />;
 }
 
 export function LanguageButton() {
   const { language, t } = useLanguage();
   return (
-    <BarButton
+    <IconLink
       icon={Languages}
       label={t('common.switchLanguage')}
       onPress={() => setLanguage(language === 'pt' ? 'es' : 'pt')}
@@ -71,6 +61,4 @@ const styles = StyleSheet.create({
     columnGap: spacing.s,
   },
   back: { width: 48, height: 48, marginLeft: -12, alignItems: 'center', justifyContent: 'center' },
-  button: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  label: { color: colors.primaryDark, fontSize: 14, lineHeight: 20, fontWeight: '600' },
 });

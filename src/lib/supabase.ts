@@ -9,6 +9,16 @@ import type { Database } from './database.types';
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const publishableKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
+/** Si la cuenta se suspendió o se borró, el servidor rechaza todo aunque la sesión no haya vencido: aquí se cierra. */
+const request: typeof fetch = async (input, init) => {
+  const response = await fetch(input, init);
+  if (response.status === 401) {
+    const problem = await response.clone().json().catch(() => null);
+    if (problem?.code === 'PT401') supabase?.auth.signOut({ scope: 'local' });
+  }
+  return response;
+};
+
 /** Es null mientras no exista .env.local, para que la app abra también sin servidor. */
 export const supabase =
   url && publishableKey
@@ -21,6 +31,7 @@ export const supabase =
           // Lo abre `useEmailLink`, igual en la web que en el teléfono.
           detectSessionInUrl: false,
         },
+        global: { fetch: request },
       })
     : null;
 

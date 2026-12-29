@@ -19,6 +19,7 @@ const problemByCode: Record<string, Problem> = {
   weak_password: 'weakPassword',
   same_password: 'samePassword',
   invalid_credentials: 'wrongPassword',
+  user_banned: 'suspended',
   email_not_confirmed: 'notConfirmed',
   over_email_send_rate_limit: 'tooManyAttempts',
   over_request_rate_limit: 'tooManyAttempts',

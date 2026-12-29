@@ -26,12 +26,13 @@ type SectionFormProps = Omit<SectionProps, 'problems'> & {
   section: Section;
   progress?: string;
   submitLabel: string;
+  terms?: ReactNode;
   /** Se llama solo si no falta nada. */
   onSubmit: () => void | Promise<void>;
 };
 
 /** Una parte del perfil. Se usa igual al registrarse y al editar. */
-export function SectionForm({ section, progress, submitLabel, onSubmit, ...props }: SectionFormProps) {
+export function SectionForm({ section, progress, submitLabel, terms, onSubmit, ...props }: SectionFormProps) {
   const { t } = useLanguage();
   const [tried, setTried] = useState(false);
   const Fields = fields[section];
@@ -47,6 +48,7 @@ export function SectionForm({ section, progress, submitLabel, onSubmit, ...props
       title={t(titleOf(section, props.profile.role))}
       progress={progress}
       submitLabel={submitLabel}
+      terms={terms}
       onSubmit={submit}
     >
       <Fields {...props} problems={tried ? problems : {}} />

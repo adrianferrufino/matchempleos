@@ -1,6 +1,7 @@
 import type { Metadata } from 'expo-router/server';
 import Building from 'lucide-react-native/icons/building-2';
 import Phone from 'lucide-react-native/icons/phone';
+import Settings from 'lucide-react-native/icons/settings';
 import User from 'lucide-react-native/icons/user';
 import { Text } from 'react-native';
 
@@ -76,6 +77,10 @@ export default function ProfileScreen() {
         </Half>
       </Bento>
       <PhoneRow />
+      <LinkRow href="/conta" icon={Settings}>
+        <Text style={text.heading}>{t('account.title')}</Text>
+        <Text style={text.small}>{t('account.summary')}</Text>
+      </LinkRow>
       {isWorker && <Text style={text.small}>{t('profile.privacy')}</Text>}
     </Screen>
   );

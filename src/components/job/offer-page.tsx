@@ -4,6 +4,7 @@ import { Button } from '@/components/button';
 import { DealLink } from '@/components/deal/link';
 import { Panel, SaveProblem } from '@/components/form';
 import { Notice, QueryView } from '@/components/query-view';
+import { ReportLink } from '@/components/report-link';
 import { Screen } from '@/components/screen';
 import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
@@ -97,6 +98,7 @@ export function OfferPage({ id }: { id: string }) {
               {!deal && notice && <Notice>{notice}</Notice>}
               <OfferCard offer={offer} headingLevel={1} />
               <Employer offer={offer} />
+              <ReportLink target="job" id={id} personId={offer.employer_id} />
             </>
           );
         }}

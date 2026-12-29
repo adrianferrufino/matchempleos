@@ -8,6 +8,7 @@ import { ChooseWorker } from '@/components/deal/choose';
 import { IdentityTile } from '@/components/profile/identity';
 import { AvailabilityTile, SkillsTile, ZoneTile } from '@/components/profile/tiles';
 import { Notice, QueryView } from '@/components/query-view';
+import { ReportLink } from '@/components/report-link';
 import { ReputationTile } from '@/components/reputation';
 import { LoadingScreen, Screen } from '@/components/screen';
 import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
@@ -47,21 +48,24 @@ function WorkerPage({ id, jobId }: { id: string; jobId?: string }) {
       <QueryView query={query}>
         {(profile) =>
           profile ? (
-            <Bento>
-              <Half>
-                <IdentityTile profile={profile} />
-                <ReputationTile userId={id} />
-              </Half>
-              <Half>
-                <Row>
-                  <SkillsTile profile={profile} />
-                  <>
-                    <ZoneTile profile={profile} />
-                    <AvailabilityTile profile={profile} />
-                  </>
-                </Row>
-              </Half>
-            </Bento>
+            <>
+              <Bento>
+                <Half>
+                  <IdentityTile profile={profile} />
+                  <ReputationTile userId={id} />
+                </Half>
+                <Half>
+                  <Row>
+                    <SkillsTile profile={profile} />
+                    <>
+                      <ZoneTile profile={profile} />
+                      <AvailabilityTile profile={profile} />
+                    </>
+                  </Row>
+                </Half>
+              </Bento>
+              <ReportLink target="worker" id={id} personId={id} />
+            </>
           ) : (
             <Notice>{t('profile.gone')}</Notice>
           )

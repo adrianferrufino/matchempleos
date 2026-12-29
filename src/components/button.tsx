@@ -4,7 +4,7 @@ import { colors, spacing } from '@/theme';
 
 import { Touchable, type TouchableProps } from './touchable';
 
-type ButtonProps = Pick<TouchableProps, 'href' | 'onPress'> & {
+type ButtonProps = Pick<TouchableProps, 'href' | 'onPress' | 'aria-label'> & {
   label: string;
   /** "main" para la acción principal y "plain" para las demás. "light" y "ghost" son para el mosaico en color. */
   kind?: keyof typeof labelColors;

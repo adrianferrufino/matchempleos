@@ -12,10 +12,12 @@ import { Button } from '@/components/button';
 import { useJobTexts } from '@/components/job/texts';
 import { LinkRow } from '@/components/link-row';
 import { Notice, QueryView } from '@/components/query-view';
+import { ReportLink } from '@/components/report-link';
 import { Screen } from '@/components/screen';
 import { BackButton } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
 import { termsOf, useDeal, useMessages, useReadNotices, type Deal } from '@/lib/deals';
+import { useAccount } from '@/lib/session';
 import { colors, spacing, text } from '@/theme';
 
 import { Composer } from './composer';
@@ -62,6 +64,8 @@ function Header({ deal }: { deal?: Deal | null }) {
   const { t } = useLanguage();
   const texts = useJobTexts();
   const dealTexts = useDealTexts();
+  const { role } = useAccount().profile;
+  const otherId = role === 'worker' ? deal?.employer_id : deal?.worker_id;
   const terms = deal && termsOf(deal.jobs, deal.proposals);
   return (
     <View style={styles.header}>
@@ -73,6 +77,14 @@ function Header({ deal }: { deal?: Deal | null }) {
           </Text>
           {deal && <Text style={text.small}>{texts.title(deal.jobs)}</Text>}
         </View>
+        {deal && (
+          <ReportLink
+            target="negotiation"
+            id={deal.id}
+            personId={deal.other_name ? otherId : undefined} // Si borró su cuenta, no hay a quién bloquear.
+            iconOnly
+          />
+        )}
       </View>
       {deal && terms && (
         <LinkRow href={{ pathname: '/condicoes', params: { id: deal.id } }}>

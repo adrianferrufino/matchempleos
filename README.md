@@ -2,7 +2,7 @@
 
 App para web, Android y iOS que conecta a quien busca trabajos de pocos días con quien necesita contratar. El nombre es provisional. El plan completo está en [PLAN.md](PLAN.md).
 
-**Estado: Fase 4 (confianza), en curso.** Un contratante publica un empleo y la app avisa al momento solo a los profesionales compatibles. Ellos deslizan las tarjetas, y quien publicó elige a uno de los interesados. Los dos conversan, se proponen fechas, horario y pago, y cierran un acuerdo: recién ahí ven el teléfono y la dirección. Al terminar el trabajo se califican, y cada perfil muestra las estrellas, los trabajos hechos y los acuerdos cancelados. Está en portugués y español. Todavía no se puede bloquear, denunciar ni borrar la cuenta, ni hay avisos con la app cerrada.
+**Estado: Fase 4 (confianza), en curso.** Un contratante publica un empleo y la app avisa al momento solo a los profesionales compatibles. Ellos deslizan las tarjetas, y quien publicó elige a uno de los interesados. Los dos conversan, se proponen fechas, horario y pago, y cierran un acuerdo: recién ahí ven el teléfono y la dirección. Al terminar el trabajo se califican, y cada perfil muestra las estrellas, los trabajos hechos y los acuerdos cancelados. Está en portugués y español. Se puede denunciar, bloquear a alguien y borrar la cuenta, también desde la web. Todavía no hay avisos con la app cerrada.
 
 ## Abrir la app
 
@@ -72,6 +72,26 @@ El correo incluido en Supabase es solo para probar: [2 mensajes por hora y solo 
 
 Ejecuta `npm install` y aplica los cambios de la base: `npx supabase migration up` si está en tu computadora, o `npx supabase db push --remote` si está en internet.
 
+## Atender denuncias
+
+Todavía no hay una pantalla para esto: se hace en el [SQL Editor](https://supabase.com/dashboard/project/_/sql) de tu proyecto. Las que faltan atender:
+
+```sql
+select * from private.reports where resolved_at is null order by created_at;
+```
+
+`subject_id` es la persona denunciada, `target_id` es lo que se denunció y `evidence` es una copia de lo que decía. Según el caso, cambia el identificador y ejecuta:
+
+| Para | Comando |
+|---|---|
+| Suspender una cuenta. Termina todo lo que tiene en curso | `select private.suspend('SUBJECT_ID');` |
+| Quitar la suspensión | `update auth.users set banned_until = null where id = 'SUBJECT_ID';` |
+| Borrar el texto de un empleo | `update public.jobs set details = '' where id = 'TARGET_ID';` |
+| Borrar la descripción de un profesional | `update public.worker_profiles set about = '' where user_id = 'TARGET_ID';` |
+| Borrar una calificación | `delete from public.ratings where id = 'TARGET_ID';` |
+| Dar la denuncia por atendida. Se borra sola a los 6 meses | `update private.reports set resolved_at = now() where id = 'ID';` |
+| Prohibir otra palabra, en minúsculas, sin tildes y en singular | `insert into private.blocked_words values ('PALABRA');` |
+
 ## Pruebas
 
 GitHub las ejecuta todas con cada cambio que llega a `main`.
@@ -82,7 +102,7 @@ GitHub las ejecuta todas con cada cambio que llega a `main`.
 | `npm run lint` | Errores comunes de código |
 | `npm test` | Lógica y pantallas |
 | `npm run test:web` | La versión web en un navegador, sin servidor. La primera vez: `npx playwright install chromium` |
-| `npm run test:server` | Cuentas, perfiles, empleos, avisos y negociación de principio a fin. Necesita `npx supabase start` |
+| `npm run test:server` | Cuentas, perfiles, empleos, avisos, negociación, calificaciones y denuncias de principio a fin. Necesita `npx supabase start` |
 | `npm run test:db` | Datos y permisos de la base. Necesita `npx supabase start` |
 
 ## Dónde está cada cosa
@@ -91,8 +111,8 @@ GitHub las ejecuta todas con cada cambio que llega a `main`.
 |---|---|
 | `src/app` | Pantallas: cada archivo es una ruta |
 | `src/components` | Piezas de las pantallas. Las reglas de diseño están en [DISENO.md](DISENO.md) |
-| `src/i18n` | Textos en portugués (`pt.ts`) y español (`es.ts`) |
-| `src/lib` | Cuentas, perfiles, empleos, negociación, fechas, pagos y conexión con Supabase |
+| `src/i18n` | Textos en portugués (`pt.ts`) y español (`es.ts`), y las reglas y la privacidad (`legal.ts`) |
+| `src/lib` | Cuentas, perfiles, empleos, negociación, calificaciones, denuncias, fechas, pagos y conexión con Supabase |
 | `src/testing` | Servidor y datos de mentira para `npm test` |
 | `supabase/migrations` | Cambios de la base, en orden |
 | `supabase/tests` | Pruebas de la base |
