@@ -1,5 +1,6 @@
 import type { UseMutationResult } from '@tanstack/react-query';
-import { Text } from 'react-native';
+import { useEffect, useRef, type ComponentRef } from 'react';
+import { Platform, Text } from 'react-native';
 
 import { useLanguage, type TranslationKey } from '@/i18n';
 import { text } from '@/theme';
@@ -23,9 +24,19 @@ type QuestionProps<T> = {
 export function Question<T>({ children, confirmLabel, mutation, id, failed, onDone }: QuestionProps<T>) {
   const { t } = useLanguage();
   const { mutate, isPending, error } = mutation;
+  const question = useRef<ComponentRef<typeof Text>>(null);
+
+  // En la web, el teclado pasa a la pregunta y al cerrarla vuelve al botón que la abrió.
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const opener = document.activeElement as HTMLElement | null;
+    question.current?.focus();
+    return () => opener?.focus();
+  }, []);
+
   return (
     <Panel>
-      <Text role="alert" style={text.body}>
+      <Text ref={question} role="alert" tabIndex={-1} style={text.body}>
         {children}
       </Text>
       <SaveProblem error={error} failed={failed} />

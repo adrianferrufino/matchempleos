@@ -30,6 +30,7 @@ export type Decision = { offer: Offer; status: Schema['Enums']['match_status'] }
 
 const PAGE = 20;
 const NOTICES = 50;
+export const MAX_REVIEW_NOTE = 300; // Igual que en la tabla `matches`.
 export const ASKED = 'job_skills (skill_id, level, required)';
 const DEALS = 'deals (id, worker_id, status, other_name, finishes_at, cancelled_by)';
 const OFFER = `*, ${ASKED}, ${DEALS}` as const;
@@ -98,8 +99,11 @@ export function isOpen(job: Pick<JobRow, 'closed_at' | 'begins_at'>) {
   return !job.closed_at && new Date(job.begins_at) > new Date();
 }
 
-/** Por qué ya no está abierto. */
+/** Por qué ya no está abierto para quien lo mira. */
 export function endOf(job: OwnJob | Offer) {
+  // El profesional que canceló su acuerdo no vuelve a ese trabajo, aunque siga abierto para los demás.
+  const hasCancelled = 'open' in job && job.deals.some(({ cancelled_by, worker_id }) => cancelled_by === worker_id);
+  if (hasCancelled) return 'offers.cancelled';
   const wasClosed = ('closed_at' in job && job.closed_at) || new Date(job.begins_at) > new Date();
   return wasClosed ? 'job.closed' : 'job.started';
 }
@@ -114,20 +118,22 @@ export function dealOf({ deals }: Deals) {
   return deals.find((deal) => deal.status !== 'ended' || isFinished(deal));
 }
 
-/** Los profesionales interesados en un trabajo, del más compatible al menos. */
+export type Applicant = NonNullable<ReturnType<typeof useApplicants>['data']>[number];
+
+/** Los profesionales interesados en un trabajo, del más compatible al menos. Al final, los que pidieron una revisión. */
 export function useApplicants(jobId: string) {
   return useQuery({
     queryKey: ['jobs', 'applicants', jobId],
-    queryFn: async () =>
-      (
-        await server()
-          .from('applicants')
-          .select('*, worker_profiles (zone_id, profiles (full_name), worker_skills (skill_id, level))')
-          .eq('job_id', jobId)
-          .order('score', { ascending: false })
-          .order('decided_at')
-          .throwOnError()
-      ).data,
+    queryFn: async () => {
+      const { data } = await server()
+        .from('applicants')
+        .select('*, worker_profiles (zone_id, profiles (full_name), worker_skills (skill_id, level))')
+        .eq('job_id', jobId)
+        .order('score', { ascending: false })
+        .order('decided_at')
+        .throwOnError();
+      return [...data.filter(({ review_note }) => !review_note), ...data.filter(({ review_note }) => review_note)];
+    },
   });
 }
 
@@ -171,6 +177,16 @@ export function useDecide() {
     scope: { id: 'decide' }, // De a una y en orden: así deshacer nunca llega antes que la respuesta.
     mutationFn: async ({ offer, status }: Decision) => {
       await server().rpc('decide', { p_job_id: offer.id, p_status: status }).throwOnError();
+    },
+    onSettled,
+  });
+}
+
+/** Marca interés en un trabajo que no combina, con una explicación para que decida quien lo publicó. */
+export function useAskReview(jobId: string) {
+  return useMutation({
+    mutationFn: async (note: string) => {
+      await server().rpc('ask_review', { p_job_id: jobId, p_note: note }).throwOnError();
     },
     onSettled,
   });

@@ -55,6 +55,6 @@ export function StarPicker({ value, onChange }: { value: Stars | null; onChange:
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 2 },
   picker: { alignItems: 'center', gap: spacing.xs },
-  choices: { alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'center' },
-  choice: { flex: 1, maxWidth: 64, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
+  choices: { alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  choice: { flexGrow: 1, flexBasis: 44, maxWidth: 64, minHeight: 56, alignItems: 'center', justifyContent: 'center' },
 });

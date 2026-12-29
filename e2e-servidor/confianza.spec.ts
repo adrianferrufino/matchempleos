@@ -106,3 +106,46 @@ test('una cuenta suspendida sale sola de la app y no puede volver a entrar', asy
   await signIn(page, ana.email);
   await expect(page.getByRole('alert')).toHaveText(/^Esta conta foi suspensa por não seguir as regras de uso\./);
 });
+
+test('un profesional pide que revisen un trabajo que no combina, y quien contrata lo elige', async ({ browser, request }) => {
+  const [office, ana, rita] = await Promise.all([
+    createEmployer(request, 'Vidros Sobradinho'),
+    createWorker(request, { p_full_name: 'Ana Souza', skills: ['passar-roupa'] }),
+    createWorker(request, { p_full_name: 'Rita Alves', skills: ['limpeza-de-vidros'] }),
+  ]);
+  const jobId = await office.publish('limpeza-de-vidros');
+  await markInterest(rita, jobId);
+  const [officePage, anaPage] = await openPages(browser, office, ana);
+  await officePage.goto(`/trabalho?id=${jobId}`);
+  await expect(officePage.getByText('1 pessoa interessada')).toBeVisible();
+
+  await anaPage.goto(`/trabalho?id=${jobId}`);
+  await expect(anaPage.getByText('Falta no seu perfil')).toBeVisible();
+  await follow(anaPage, 'Pedir revisão');
+  await title(anaPage, 'Pedir revisão');
+  await press(anaPage, 'Enviar pedido');
+  await expect(anaPage.getByRole('alert')).toHaveText('Explique por que combina com você.');
+  await anaPage.getByLabel('Por que este trabalho combina com você?').fill('Limpei vitrines por dois anos.');
+  await press(anaPage, 'Enviar pedido');
+  await title(anaPage, 'Limpeza de vidros');
+  await expect(anaPage.getByText(/^Você pediu uma revisão\./)).toBeVisible();
+
+  // Aparece al momento, después de quien sí combina, con lo que le falta y su explicación.
+  const applicants = officePage.getByRole('link', { name: /Ana Souza|Rita Alves/ });
+  await expect(applicants).toHaveText([/Rita Alves/, /Não está no perfil.*Ana Souza.*“Limpei vitrines por dois anos\.”$/]);
+  await press(anaPage, 'Retirar interesse');
+  await expect(link(anaPage, 'Pedir revisão')).toBeVisible();
+  await expect(applicants).toHaveText([/Rita Alves/]);
+
+  await ana.client.rpc('ask_review', { p_job_id: jobId, p_note: 'Limpei vitrines.' }).throwOnError();
+  await follow(officePage, /Ana Souza/);
+  await press(officePage, 'Escolher');
+  await title(officePage, 'Negociação com Ana Souza');
+  await expect(link(anaPage, 'Avisos, 1 novo').or(link(anaPage, /^Em negociação com Vidros Sobradinho/))).toBeVisible();
+
+  // Al cambiar de idioma, el servidor sabe en cuál escribirle los avisos.
+  await press(anaPage, 'Ver en español');
+  const language = async () => (await ana.client.from('personal_data').select('language').single()).data?.language;
+  await expect.poll(language).toBe('es');
+  await office.closeAll();
+});

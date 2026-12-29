@@ -121,7 +121,7 @@ export const privacy: Record<Language, LegalPage> = {
       {
         title: 'Quem vê seus dados',
         text: [
-          'Só você: seu e-mail e sua data de nascimento.',
+          'Só você: seu e-mail, sua data de nascimento e o idioma em que usa o app.',
           'Se você é profissional, seu nome e seu perfil aparecem só para quem publicou um trabalho em que você marcou interesse.',
           'Se você contrata, seu primeiro nome ou o nome da empresa, o que você conta de si e seus trabalhos aparecem para os profissionais.',
           'Com um acordo, vocês veem o telefone um do outro, e o profissional vê também o endereço e o nome completo de quem contrata. Isso some se o acordo é cancelado ou 14 dias depois do trabalho.',
@@ -150,6 +150,7 @@ export const privacy: Record<Language, LegalPage> = {
           'Enquanto você tiver conta. Você corrige seus dados em Perfil e pode excluir a conta quando quiser.',
           'Se você excluir a conta, ficam sem seu nome as condições dos acordos e as estrelas que você deu.',
           'O dia, a hora e o endereço IP de cada acesso: 6 meses, mesmo sem conta. É o que pede o Marco Civil da Internet (art. 15).',
+          'O código que identifica seu celular, se você ativar os avisos: até sair da conta ou passar 60 dias sem abrir o app.',
           'As denúncias, com uma cópia do que foi denunciado: até 6 meses depois de resolvidas.',
         ],
       },
@@ -169,7 +170,7 @@ export const privacy: Record<Language, LegalPage> = {
       {
         title: 'Quién ve tus datos',
         text: [
-          'Solo tú: tu correo y tu fecha de nacimiento.',
+          'Solo tú: tu correo, tu fecha de nacimiento y el idioma en que usas la app.',
           'Si eres profesional, tu nombre y tu perfil aparecen solo para quien publicó un empleo en el que marcaste interés.',
           'Si contratas, tu primer nombre o el nombre de la empresa, lo que cuentas de ti y tus empleos aparecen para los profesionales.',
           'Con un acuerdo, cada uno ve el teléfono del otro, y el profesional ve también la dirección y el nombre completo de quien contrata. Eso desaparece si el acuerdo se cancela o 14 días después del trabajo.',
@@ -198,6 +199,7 @@ export const privacy: Record<Language, LegalPage> = {
           'Mientras tengas cuenta. Corriges tus datos en Perfil y puedes borrar la cuenta cuando quieras.',
           'Si borras la cuenta, quedan sin tu nombre las condiciones de los acuerdos y las estrellas que diste.',
           'El día, la hora y la dirección IP de cada acceso: 6 meses, aunque no tengas cuenta. Lo pide el Marco Civil da Internet (art. 15).',
+          'El código que identifica tu teléfono, si activas los avisos: hasta que salgas de la cuenta o pases 60 días sin abrir la app.',
           'Las denuncias, con una copia de lo denunciado: hasta 6 meses después de resolverse.',
         ],
       },

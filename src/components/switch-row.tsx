@@ -28,8 +28,15 @@ export function SwitchRow({ label, detail, value, onChange }: SwitchRowProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: spacing.m, borderRadius: bento.innerRadius },
-  texts: { flex: 1, gap: 2 },
+  row: {
+    minHeight: 48,
+    flexDirection: 'row',
+    flexWrap: 'wrap', // Si no hay ancho para los dos, el interruptor pasa debajo del texto.
+    alignItems: 'center',
+    gap: spacing.m,
+    borderRadius: bento.innerRadius,
+  },
+  texts: { flexGrow: 1, flexShrink: 1, flexBasis: 160, gap: 2 },
   track: {
     width: 48,
     height: HEIGHT,

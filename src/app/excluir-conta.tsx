@@ -110,7 +110,7 @@ export default function DeleteAccountScreen() {
           ))
         )}
       </Panel>
-      {!isDone && asked === null && <Account onAsk={setAsked} />}
+      {!isDone && !deletion.isPending && <Account onAsk={setAsked} />}
       <SupportRow />
     </Screen>
   );

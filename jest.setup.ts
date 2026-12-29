@@ -9,3 +9,9 @@ Object.defineProperty(globalThis, 'localStorage', {
     removeItem: (key: string) => void saved.delete(key),
   },
 });
+
+// Los avisos del teléfono también son código nativo. Los prueba `avisos-telefono.test.tsx`.
+jest.mock('expo-notifications', () => ({
+  setNotificationHandler: () => {},
+  useLastNotificationResponse: () => null,
+}));

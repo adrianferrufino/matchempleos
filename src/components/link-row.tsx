@@ -20,12 +20,14 @@ type LinkRowProps = PropsWithChildren<{
 export function LinkRow({ href, icon: Icon, unread, children }: LinkRowProps) {
   return (
     <Touchable href={href} style={[styles.row, unread && styles.unread]}>
-      {Icon && (
-        <View style={styles.icon}>
-          <Icon color={colors.primary} size={24} />
-        </View>
-      )}
-      <View style={styles.content}>{children}</View>
+      <View style={styles.main}>
+        {Icon && (
+          <View style={styles.icon}>
+            <Icon color={colors.primary} size={24} />
+          </View>
+        )}
+        <View style={styles.content}>{children}</View>
+      </View>
       <ChevronRight color={colors.textMuted} size={20} />
     </Touchable>
   );
@@ -63,5 +65,7 @@ const styles = StyleSheet.create({
     borderRadius: bento.innerRadius,
     backgroundColor: colors.primarySoft,
   },
-  content: { flex: 1, gap: 2 },
+  // Si no hay ancho para los dos, el texto pasa debajo del ícono.
+  main: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.m },
+  content: { flexGrow: 1, flexShrink: 1, flexBasis: 140, gap: 2 },
 });

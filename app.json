@@ -15,6 +15,13 @@
       "expo-router",
       "expo-sqlite",
       [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#0B6E4F"
+        }
+      ],
+      [
         "expo-localization",
         {
           "supportedLocales": ["pt-BR", "es"]

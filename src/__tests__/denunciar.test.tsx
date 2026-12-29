@@ -16,6 +16,7 @@ const rows: Record<string, unknown[]> = {
 };
 const mockServer = fakeServer(rows);
 jest.mock('@/lib/supabase', () => ({ supabase: mockServer, server: () => mockServer }));
+jest.mock('@/lib/check-in'); // No es algo que haga la persona.
 
 const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
 const toggleBlock = async () => fireEvent.press(await screen.findByRole('switch', { name: /^Bloquear esta pessoa/ }));

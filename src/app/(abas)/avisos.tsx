@@ -13,6 +13,7 @@ import { Text } from 'react-native';
 import { dealIcons } from '@/components/deal/icons';
 import { useJobTexts } from '@/components/job/texts';
 import { LinkRow, Moment } from '@/components/link-row';
+import { PushCard } from '@/components/push-card';
 import { Notice, QueryView } from '@/components/query-view';
 import { LoadingScreen, Screen } from '@/components/screen';
 import { TabBar } from '@/components/tab-bar';
@@ -55,6 +56,7 @@ function Notices() {
         </Text>
         <LanguageButton />
       </TopBar>
+      <PushCard />
       <QueryView query={notices}>
         {(rows) =>
           rows.length ? (

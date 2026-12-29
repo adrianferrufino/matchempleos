@@ -9,7 +9,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Touchable } from '@/components/touchable';
 import { useLanguage } from '@/i18n';
-import type { AskedSkill, Job, Offer } from '@/lib/jobs';
+import type { Applicant, AskedSkill, Job, Offer } from '@/lib/jobs';
 import { levels, type Level } from '@/lib/profile';
 import { useAccount } from '@/lib/session';
 import { bento, colors, text } from '@/theme';
@@ -81,10 +81,36 @@ export function SkillReasons({ asked, known, missing = [], whose = 'yours' }: Sk
         state={stateOf(skill)}
         title={texts.skillName(skill.skill_id)}
         detail={parts.filter(Boolean).join(' · ')}
-        fix="/perfil/habilidades"
+        fix={whose === 'yours' ? '/perfil/habilidades' : undefined}
       />
     );
   });
+}
+
+type ApplicantReasonsProps = {
+  asked: Job['job_skills'];
+  applicant: Applicant;
+};
+
+/** Por qué un interesado combina con el trabajo, o qué le falta, como lo ve quien contrata. */
+export function ApplicantReasons({ asked, applicant }: ApplicantReasonsProps) {
+  const { t } = useLanguage();
+  const texts = useJobTexts();
+  const { worker_profiles: worker, missing_skills, missing_slots, too_far } = applicant;
+  return (
+    <>
+      <SkillReasons
+        asked={asked}
+        known={Object.fromEntries(worker.worker_skills.map(({ skill_id, level }) => [skill_id, level]))}
+        missing={missing_skills}
+        whose="theirs"
+      />
+      {missing_slots.length > 0 && (
+        <Reason state="missing" title={t('fit.slots')} detail={t('fit.slotsNotTheirs', { slots: texts.slots(missing_slots) })} />
+      )}
+      {too_far && <Reason state="missing" title={texts.zone(worker)} detail={t('fit.tooFarForThem')} />}
+    </>
+  );
 }
 
 /** Por qué un trabajo combina con el profesional que lo mira, o qué le falta. */

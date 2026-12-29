@@ -1,6 +1,6 @@
 # Plan: app de trabajos esporádicos en Brasil
 
-Versión 1, 28 de diciembre de 2026. Los datos con enlace se verificaron ese día. Leyes, precios y reglas de las tiendas cambian: conviene revisarlos antes de lanzar. Esto no es asesoría legal.
+Versión 1, 28 de diciembre de 2026, actualizada el 29. Los datos con enlace se verificaron esos días. Leyes, precios y reglas de las tiendas cambian: conviene revisarlos antes de lanzar. Esto no es asesoría legal.
 
 ## 1. Qué construimos
 
@@ -39,6 +39,9 @@ En la app en portugués propongo usar "Profissional" y "Contratante". "Empregado
 - **Privacidad.** El empleador ve un perfil solo si esa persona marcó interés y mientras el empleo está abierto o negocian, o si cerraron un acuerdo. De quien contrata como persona se ve el primer nombre. El nombre completo, el teléfono y la dirección exacta se muestran solo después del acuerdo; se piden al proponer o al aceptar.
 - **Rating.** De 1 a 5 con comentario. Se publica cuando ambos calificaron o a los 14 días, para evitar represalias.
 - **Cancelar un acuerdo.** Se puede hasta que empieza el trabajo. El perfil muestra cuántos canceló cada persona, y quien se quedó esperando la puede calificar aunque no hubo trabajo. Si cancela el profesional, el empleo vuelve a abrirse para elegir a otro.
+- **Revisión.** Si un empleo no combina, el profesional puede explicar por qué sí. Eso cuenta como interés y comparte su perfil. Decide quien publicó, que ve la explicación y lo que falta. Hasta 5 por día.
+- **Avisos fuera de la app.** Al teléfono, si la persona los activó; si no, por correo, como mucho uno por hora. No llevan nombres ni mensajes.
+- **Límites contra el abuso.** Por persona, 20 empleos y 20 denuncias por día, y 30 mensajes por minuto.
 
 ## 3. Ajustes a tu idea por ley y por reglas de las tiendas
 
@@ -78,8 +81,8 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 | Cuentas | `profiles`, `personal_data`, `worker_profiles`, `worker_skills`, `worker_availability`, `employer_profiles` |
 | Empleos | `jobs`, `job_skills`, `matches` (sin responder, interesado, descartado), `minimum_wages` |
 | Negociación | `negotiations` (abierta, con acuerdo, terminada), `messages`, `proposals` (con versiones), `contacts`, `job_addresses` |
-| Confianza | `ratings`, `reports`, `blocks` |
-| Sistema | `notifications`, `push_tokens`, `access_logs`, `settings` |
+| Confianza | `ratings`, `reports`, `blocks`, `blocked_words` |
+| Sistema | `notifications`, `notice_texts`, `push_tokens`, `emails`, `access_logs` |
 
 ## 5. Fases
 
@@ -89,14 +92,14 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 | 1. Cuentas y perfiles ✔ | Registro, rol, habilidades, zona, disponibilidad | Un empleado y un empleador completan su perfil |
 | 2. Empleos y match ✔ | Publicar, compatibilidad, tarjetas para deslizar, avisos internos | Publicar un empleo avisa solo a los compatibles |
 | 3. Negociación ✔ | Pretendientes, elección, chat, propuestas, acuerdo | Dos cuentas cierran un acuerdo de principio a fin |
-| 4. Confianza | Rating, reportar, bloquear, borrar cuenta, push y correo, pedir revisión de un match, cancelar un acuerdo, límites contra el abuso al publicar y escribir | Se cumplen los ajustes de la sección 3, menos verificar la edad |
+| 4. Confianza ✔ | Rating, reportar, bloquear, borrar cuenta, push y correo, pedir revisión de un match, cancelar un acuerdo, límites contra el abuso al publicar y escribir | Se cumplen los ajustes de la sección 3, menos verificar la edad |
 | 5. Beta cerrada | Brasília y los 3 rubros, revisión legal, verificar CPF y edad, correo propio, pruebas de las tiendas | Hay acuerdos reales y visto bueno legal |
 | 6. Lanzamiento | Web, Google Play y App Store | Está publicada en los tres |
 
 - **Pruebas.** Cada fase incluye pruebas automáticas de permisos, compatibilidad y negociación. Yo pruebo la versión web; en teléfonos reales la pruebas tú con una versión instalable.
-- **Lo que falta de las fases 1 a 3.** Probarlas en un teléfono real y con tu proyecto de Supabase.
+- **Lo que falta de las fases 1 a 4.** Probarlas en un teléfono real y con tu proyecto de Supabase, y recibir un aviso y un correo de verdad.
 - **CPF y edad.** Se verifican en la fase 5, con el abogado. Hasta entonces vale la fecha de nacimiento declarada: guardar un dato sensible que nadie verifica solo agrega riesgo.
-- **Antes de la beta.** Pedir a alguien nativo que revise los textos en portugués, contratar el servicio de correo, traducir los correos, exigir la confirmación y quitar `exp://` y `localhost` de las direcciones permitidas en Supabase.
+- **Antes de la beta.** Pedir a alguien nativo que revise los textos en portugués y la lista de palabras prohibidas, crear las cuentas para los [avisos](README.md#avisos-con-la-app-cerrada), mandar por ese mismo servicio los correos de registro y traducirlos, exigir la confirmación y quitar `exp://` y `localhost` de las direcciones permitidas en Supabase.
 - **Tiempos.** Estimo unas horas de trabajo mío para las fases 0 a 4; es una estimación, no un compromiso. El calendario lo marcan tus revisiones, el abogado y las tiendas.
 - **Google Play.** Con una cuenta personal nueva hacen falta [12 testers durante 14 días seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de publicar.
 - **Qué medir en la beta.** Empleos con 3 o más pretendientes en 24 horas y negociaciones que terminan en acuerdo.
@@ -109,7 +112,8 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 | Google Play | [US$ 25, una sola vez](https://support.google.com/googleplay/android-developer/answer/6112435) |
 | Supabase | [Gratis para desarrollar; desde US$ 25 al mes en producción](https://supabase.com/pricing). El plan gratis se pausa tras una semana sin uso |
 | Expo | [Plan gratis con 15 compilaciones de Android y 15 de iOS; de pago desde US$ 19 al mes](https://expo.dev/pricing) |
-| Correo | Sin cotizar. Hace falta un servicio propio: el de Supabase envía [2 mensajes por hora y solo a miembros de tu organización](https://supabase.com/docs/guides/auth/auth-smtp) |
+| Avisos al teléfono | Gratis: los de Android pasan por [Firebase](https://firebase.google.com/pricing) y los de iPhone por Apple |
+| Correo | [Resend](https://resend.com/pricing): gratis hasta 100 por día y 3.000 al mes; de pago desde US$ 20 al mes. El de Supabase envía [2 mensajes por hora y solo a miembros de tu organización](https://supabase.com/docs/guides/auth/auth-smtp) |
 | Abogado, dominio, verificación de CPF y teléfono | Sin cotizar |
 
 ## 7. Riesgos
@@ -119,6 +123,7 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 3. **Relación laboral.** El STF aún no fijaba criterio sobre el vínculo laboral en plataformas (Tema 1291) al 5 de diciembre de 2026, según una [fuente secundaria](https://lopesbahia.com.br/direito-trabalhista/vinculo-de-emprego-motorista-de-aplicativo-stf/). El [Convenio 193 de la OIT](https://www.ilo.org/sites/default/files/2026-06/ILC114-Instrument%20C.193-EN.pdf), de junio de 2026, define "plataforma" de un modo que probablemente incluye esta app. No encontré que Brasil lo haya ratificado.
 4. **Arranque.** Sin empleos no llegan empleados, y al revés. Por eso empezamos con una ciudad y 3 rubros.
 5. **Seguridad física.** Son desconocidos que se encuentran en persona. La v1 lo reduce con verificación, reportes, bloqueo y dirección oculta hasta el acuerdo.
+6. **Obligaciones de las plataformas.** El [Decreto 12.975/2026](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/D12975.htm) pide, entre otras cosas, sede y representante legal en Brasil, un canal permanente de denuncias, responder a quien denuncia y un informe anual. También permite que la autoridad ponga criterios distintos para las pequeñas. El abogado debe decir qué se aplica.
 
 ## 8. Fuera de la v1
 
@@ -128,7 +133,9 @@ Pagos con Pix dentro de la app, verificación con documento, invitar empleados, 
 
 | Decisión | Antes de |
 |---|---|
-| Cuentas de las tiendas a nombre de persona o de empresa | Fase 4 |
 | Nombre definitivo: "Match Empleos" es provisional | Fase 5 |
-| Abogado en Brasil: modelo laboral, LGPD, edad mínima, si necesitas empresa allí | Fase 5 |
+| Cuentas de las tiendas a nombre de persona o de empresa | Fase 5 |
+| Abogado en Brasil: modelo laboral, LGPD, edad mínima, si necesitas empresa allí, reglas de uso y privacidad, y si los registros de acceso deben incluir el puerto de origen | Fase 5 |
 | Quién atiende reportes y soporte en portugués | Fase 5 |
+
+**Persona o empresa.** Google reserva la cuenta [personal](https://support.google.com/googleplay/android-developer/answer/13634885) para uso personal o aficionado y pide la de organización para actividades comerciales. Apple muestra como vendedor [tu nombre legal](https://developer.apple.com/support/enrollment/) si la cuenta es de una persona. Las dos piden un número D-U-N-S para una empresa. Depende de lo que diga el abogado sobre tener una empresa en Brasil.

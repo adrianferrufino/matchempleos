@@ -203,7 +203,19 @@ export const pt = {
     waiting: 'Você marcou interesse. Quem publicou já pode ver seu perfil.',
     withdraw: 'Retirar interesse',
     missing: 'Falta no seu perfil',
-    missingText: 'Seu perfil ainda não combina com este trabalho. Toque no que falta para atualizar.',
+    missingText:
+      'Seu perfil ainda não combina com este trabalho. Toque no que falta para atualizar ou, se acha que combina, peça uma revisão.',
+    cancelled: 'Você cancelou o acordo deste trabalho.',
+  },
+  review: {
+    ask: 'Pedir revisão',
+    text: 'O app compara habilidades, distância e horários de forma automática, e pode errar. Se você acha que combina, explique: quem decide é quem publicou.',
+    note: 'Por que este trabalho combina com você?',
+    noteHint: 'Ao enviar, quem publicou passa a ver seu perfil e esta explicação.',
+    noteMissing: 'Explique por que combina com você.',
+    send: 'Enviar pedido',
+    waiting: 'Você pediu uma revisão. Quem publicou já pode ver seu perfil e sua explicação.',
+    received: 'Não tem tudo o que você pediu, mas explica: “%{note}”',
   },
   fit: {
     fits: 'Combina',
@@ -223,6 +235,8 @@ export const pt = {
     slots: 'Horários',
     slotsFit: 'Cabem na sua disponibilidade',
     slotsMissing: 'Você não marcou: %{slots}',
+    slotsNotTheirs: 'Não marcou: %{slots}',
+    tooFarForThem: 'Mais longe do que costuma ir',
   },
   ownJobs: {
     open: 'Abertos',
@@ -497,7 +511,15 @@ export const pt = {
     summary: 'Avisos, bloqueios, regras e exclusão da conta',
     email: 'Você entrou com %{email}.',
     emailNotices: 'Avisos por e-mail',
-    emailNoticesText: 'Só o que você não leu em 10 minutos, com no máximo um e-mail por hora.',
+    emailNoticesText:
+      'Só o que você não leu em 10 minutos, com no máximo um e-mail por hora. Se o celular já avisa, não enviamos.',
+  },
+  push: {
+    title: 'Avisos no celular',
+    text: 'Saiba na hora quando houver uma novidade, mesmo com o app fechado.',
+    turnOn: 'Ativar avisos',
+    blocked: 'Estão desativados nas configurações do celular.',
+    settings: 'Abrir configurações',
   },
   support: {
     write: 'Escrever para a gente',

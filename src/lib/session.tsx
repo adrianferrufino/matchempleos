@@ -4,6 +4,7 @@ import { createContext, use, useEffect, useState, type PropsWithChildren } from 
 import { fetchCatalog, fetchProfile, type Catalog, type Profile } from './profile';
 import { queryClient } from './query';
 import { supabase } from './supabase';
+import { withTimeout } from './timeout';
 
 type SignedIn = { userId: string; email: string; catalog: Catalog };
 
@@ -19,7 +20,7 @@ type SessionValue = {
   setProfile: (profile: Profile) => void;
 };
 
-const TIMEOUT_MS = 15_000;
+const TIMEOUT = 15;
 
 const SessionContext = createContext<SessionValue>({
   session: { status: 'signedOut' },
@@ -34,13 +35,6 @@ export function useAccount() {
   const { session } = useSession();
   if (session.status !== 'ready') throw new Error('La cuenta todavía no está lista');
   return session;
-}
-
-function withTimeout<T>(work: Promise<T>) {
-  const timeout = new Promise<never>((_, reject) => {
-    setTimeout(() => reject(new Error('El servidor no respondió a tiempo')), TIMEOUT_MS);
-  });
-  return Promise.race([work, timeout]);
 }
 
 export function SessionProvider({ children }: PropsWithChildren) {
@@ -63,7 +57,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
       setSession({ status: 'loading' });
       let next: Session;
       try {
-        const [catalog, profile] = await withTimeout(Promise.all([fetchCatalog(client), fetchProfile(client, user.id)]));
+        const loading = Promise.all([fetchCatalog(client), fetchProfile(client, user.id)]);
+        const [catalog, profile] = await withTimeout(loading, TIMEOUT);
         const signedIn = { userId: user.id, email: user.email ?? '', catalog };
         next = profile ? { ...signedIn, status: 'ready', profile } : { ...signedIn, status: 'needsProfile' };
       } catch (error) {

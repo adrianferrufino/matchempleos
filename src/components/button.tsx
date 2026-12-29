@@ -11,9 +11,16 @@ type ButtonProps = Pick<TouchableProps, 'href' | 'onPress' | 'aria-label'> & {
   busy?: boolean;
 };
 
-export function Button({ label, kind = 'main', busy, ...action }: ButtonProps) {
+export function Button({ label, kind = 'main', busy, onPress, ...action }: ButtonProps) {
+  // Mientras trabaja ignora los toques, pero no usa `disabled`: en la web perdería el foco del teclado.
   return (
-    <Touchable disabled={busy} aria-busy={busy} style={[styles.button, styles[kind]]} {...action}>
+    <Touchable
+      aria-disabled={busy}
+      aria-busy={busy}
+      onPress={busy ? undefined : onPress}
+      style={[styles.button, styles[kind]]}
+      {...action}
+    >
       <Text style={[styles.label, { color: labelColors[kind] }]}>{label}</Text>
       {busy && <ActivityIndicator size="small" color={labelColors[kind]} />}
     </Touchable>

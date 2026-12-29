@@ -29,7 +29,9 @@ function OfferActions({ offer, decide }: { offer: Offer; decide: ReturnType<type
       />
     );
   }
-  if (!offer.compatible) return null;
+  if (!offer.compatible) {
+    return <Button kind="plain" label={t('review.ask')} href={{ pathname: '/revisao', params: { id: offer.id } }} />;
+  }
   return (
     <AnswerButtons
       busy={isPending}
@@ -68,7 +70,7 @@ export function OfferPage({ id }: { id: string }) {
 
   const noticeOf = (offer: Offer) => {
     if (!offer.open) return t(endOf(offer));
-    if (offer.status === 'interested') return t('offers.waiting');
+    if (offer.status === 'interested') return t(offer.review_note ? 'review.waiting' : 'offers.waiting');
     return offer.compatible ? null : t('offers.missingText');
   };
 

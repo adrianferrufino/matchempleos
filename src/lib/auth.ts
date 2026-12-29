@@ -9,6 +9,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 
 import type { Translations } from '@/i18n/pt';
 
+import { forgetPhone } from './push';
 import { supabase } from './supabase';
 
 /** Cada problema tiene su texto en `problems`, dentro de los idiomas. */
@@ -63,8 +64,9 @@ export async function changePassword(password: string) {
   return toProblem((await supabase.auth.updateUser({ password })).error);
 }
 
-/** Cierra la sesión solo en este dispositivo. */
+/** Cierra la sesión solo en este dispositivo, que deja de recibir sus avisos. */
 export async function signOut() {
+  await forgetPhone().catch(() => {}); // Sin conexión también se puede salir.
   await supabase?.auth.signOut({ scope: 'local' });
 }
 

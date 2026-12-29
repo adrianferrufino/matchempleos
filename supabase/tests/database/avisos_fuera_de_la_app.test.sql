@@ -1,5 +1,5 @@
 begin;
-select plan(36);
+select plan(40);
 
 \ir ../ayudas.psql
 
@@ -7,9 +7,10 @@ delete from net.http_request_queue;
 
 -- Lo que se mandó hasta ahora a una dirección: un mensaje por fila en el caso de los teléfonos, un correo en el otro.
 create function pg_temp.pushed() returns table (phone text, message jsonb) language sql stable security definer as $$
-  select message ->> 'to', message - 'to'
+  select phone, message - 'to'
   from net.http_request_queue
   cross join lateral jsonb_array_elements(convert_from(body, 'UTF8')::jsonb) as message
+  cross join lateral jsonb_array_elements_text(message -> 'to') as phone
   where url = 'https://exp.host/--/api/v2/push/send' order by id, 1;
 $$;
 
@@ -38,7 +39,8 @@ $$;
 grant execute on all functions in schema pg_temp to authenticated;
 
 insert into auth.users (id, email, email_confirmed_at)
-select pg_temp.id(name), name || '@example.com', now() from unnest('{ana,bia,caio,rita}'::text[]) as name;
+select pg_temp.id(name), name || '@example.com', case when name <> 'caio' then now() end
+from unnest('{ana,bia,caio,rita}'::text[]) as name;
 select pg_temp.sign_in('rita');
 select public.save_employer_profile('Rita Prado', '1985-01-10', 'person', 'guara');
 select pg_temp.arrive('ana', 'Ana Souza');
@@ -49,6 +51,7 @@ select pg_temp.sign_in('ana');
 select lives_ok($$ select public.check_in('es', 'ExponentPushToken[ana]') $$, 'la app anota el idioma y el teléfono');
 select is((select language from public.personal_data), 'es', 'le escribe en ese idioma');
 select throws_ok($$ select public.check_in('fr') $$, '23514', null, 'si es uno de los dos que hay');
+select throws_ok($$ select public.check_in('es', 'otra cosa') $$, '23514', null, 'y el teléfono, si es un código de Expo');
 select throws_ok('select * from private.push_tokens', '42501', null, 'nadie lee los teléfonos desde la app');
 
 -- Al teléfono, en el momento.
@@ -112,16 +115,44 @@ select pg_temp.sign_in('rita');
 select pg_temp.publish(pg_temp.id('otro'));
 select is_empty('select * from pg_temp.pushed()', 'y al salir de la cuenta, no recibe nada');
 
--- Muchos teléfonos a la vez.
+-- Varias personas y varios teléfonos a la vez.
 reset role;
-insert into private.push_tokens (token, user_id) select 'ExponentPushToken[' || n || ']', pg_temp.id('bia') from generate_series(1, 150) as n;
+insert into private.push_tokens (token, user_id, seen_at)
+select 'ExponentPushToken[' || n || ']', pg_temp.id('bia'), now() - n * interval '1 day' from generate_series(1, 7) as n;
+select pg_temp.sign_in('bia');
+select public.check_in('pt', 'ExponentPushToken[nuevo]');
+select pg_temp.sign_in('ana');
+select public.check_in('es', 'ExponentPushToken[ana]');
 select pg_temp.sign_in('rita');
-select pg_temp.publish(pg_temp.id('para muchos'));
+select pg_temp.publish(pg_temp.id('para las dos'));
 reset role;
 select results_eq(
-  $$ select jsonb_array_length(convert_from(body, 'UTF8')::jsonb) from net.http_request_queue order by 1 $$,
-  'values (50), (100)', 'se mandan de a 100, que es el máximo de Expo'
+  $$ select array_agg(phone order by phone) from net.http_request_queue
+     cross join lateral jsonb_array_elements_text(convert_from(body, 'UTF8')::jsonb -> 0 -> 'to') as phone group by id order by 1 $$,
+  $$ values
+    ('{ExponentPushToken[1],ExponentPushToken[2],ExponentPushToken[3],ExponentPushToken[4],ExponentPushToken[nuevo]}'::text[]),
+    ('{ExponentPushToken[ana]}') $$,
+  'va una petición por persona, a los 5 teléfonos que usó por última vez'
 );
+
+-- Varias novedades a la vez para la misma persona.
+select pg_temp.forget();
+select pg_temp.arrive('caio', 'Caio Dias');
+reset role;
+select results_eq(
+  'select * from pg_temp.pushed()',
+  $$ values ('ExponentPushToken[rita]', jsonb_build_object(
+       'title', 'Você tem 3 avisos novos', 'data', '{"path": "/avisos"}'::jsonb,
+       'sound', 'default', 'priority', 'high', 'channelId', 'default', 'tag', '/avisos', 'collapseId', md5('/avisos')
+     )) $$,
+  'lo que llega junto se cuenta en un solo aviso, que abre la lista'
+);
+
+-- Una cuenta suspendida.
+select isnt_empty($$ select 1 from private.unread_notices where user_id = pg_temp.id('bia') $$, 'Bia tiene avisos sin leer');
+update auth.users set banned_until = now() + interval '1 day' where id = pg_temp.id('bia');
+select is_empty($$ select 1 from private.unread_notices where user_id = pg_temp.id('bia') $$, 'si la suspenden, ninguno le llega');
+update auth.users set banned_until = null where id = pg_temp.id('bia');
 
 -- Teléfonos que ya no tienen la app.
 update private.push_tokens set seen_at = now() - interval '1 hour';
@@ -142,7 +173,7 @@ select results_eq(
 update private.push_tokens set seen_at = now() - interval '61 days' where token = 'ExponentPushToken[1]';
 select pg_temp.run_job('borrar-telefonos');
 select is(
-  (select count(*)::int from private.push_tokens where user_id = pg_temp.id('bia')), 148, 'y al que no abre la app hace 60 días'
+  (select count(*)::int from private.push_tokens where user_id = pg_temp.id('bia')), 3, 'y al que no abre la app hace 60 días'
 );
 
 -- Por correo, a quien no activó los avisos. Primero sin configurar.
@@ -213,9 +244,6 @@ select private.send_emails();
 select is_empty('select * from pg_temp.mailed()', 'y si lo aceptó, no');
 
 -- Quiénes no reciben correos.
-select pg_temp.arrive('caio', 'Caio Dias');
-reset role;
-update auth.users set email_confirmed_at = null where id = pg_temp.id('caio');
 select pg_temp.sign_in('ana');
 select public.check_in('es', 'ExponentPushToken[ana]');
 select pg_temp.sign_in('rita');
@@ -225,8 +253,7 @@ select pg_temp.wait('2 hours');
 select pg_temp.forget();
 select private.send_emails();
 select is_empty(
-  $$ select * from pg_temp.mailed() where recipient <> 'rita@example.com' $$,
-  'ni quien ya los recibe en el teléfono ni quien no confirmó su correo'
+  'select * from pg_temp.mailed()', 'ni quien ya los recibe en el teléfono ni quien no confirmó su correo'
 );
 delete from private.push_tokens;
 select pg_temp.wait('23 hours');

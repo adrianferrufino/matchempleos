@@ -205,7 +205,19 @@ export const es: Translations = {
     waiting: 'Marcaste interés. Quien publicó ya puede ver tu perfil.',
     withdraw: 'Retirar interés',
     missing: 'Falta en tu perfil',
-    missingText: 'Tu perfil todavía no combina con este empleo. Toca lo que falta para actualizarlo.',
+    missingText:
+      'Tu perfil todavía no combina con este empleo. Toca lo que falta para actualizarlo o, si crees que combina, pide una revisión.',
+    cancelled: 'Cancelaste el acuerdo de este empleo.',
+  },
+  review: {
+    ask: 'Pedir una revisión',
+    text: 'La app compara habilidades, distancia y horarios de forma automática, y se puede equivocar. Si crees que combina, explícalo: decide quien lo publicó.',
+    note: '¿Por qué este empleo combina contigo?',
+    noteHint: 'Al enviar, quien publicó pasa a ver tu perfil y esta explicación.',
+    noteMissing: 'Explica por qué combina contigo.',
+    send: 'Enviar pedido',
+    waiting: 'Pediste una revisión. Quien publicó ya puede ver tu perfil y tu explicación.',
+    received: 'No tiene todo lo que pediste, pero explica: “%{note}”',
   },
   fit: {
     fits: 'Combina',
@@ -225,6 +237,8 @@ export const es: Translations = {
     slots: 'Horarios',
     slotsFit: 'Entran en tu disponibilidad',
     slotsMissing: 'No marcaste: %{slots}',
+    slotsNotTheirs: 'No marcó: %{slots}',
+    tooFarForThem: 'Más lejos de lo que suele ir',
   },
   ownJobs: {
     open: 'Abiertos',
@@ -499,7 +513,15 @@ export const es: Translations = {
     summary: 'Avisos, bloqueos, reglas y borrar la cuenta',
     email: 'Entraste con %{email}.',
     emailNotices: 'Avisos por correo',
-    emailNoticesText: 'Solo lo que no leíste en 10 minutos, con un correo por hora como máximo.',
+    emailNoticesText:
+      'Solo lo que no leíste en 10 minutos, con un correo por hora como máximo. Si el teléfono ya te avisa, no los enviamos.',
+  },
+  push: {
+    title: 'Avisos en el teléfono',
+    text: 'Entérate al momento de cada novedad, aunque la app esté cerrada.',
+    turnOn: 'Activar avisos',
+    blocked: 'Están desactivados en los ajustes del teléfono.',
+    settings: 'Abrir ajustes',
   },
   support: {
     write: 'Escribirnos',

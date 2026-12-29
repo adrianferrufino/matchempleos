@@ -16,7 +16,7 @@ import { dealOf, endOf, isOpen, useApplicants, useCloseJob, useOwnJob, type OwnJ
 import { spacing, text } from '@/theme';
 
 import { Cell, JobCard } from './card';
-import { SkillReasons } from './fit';
+import { ApplicantReasons, SkillReasons } from './fit';
 
 /** Quiénes marcaron interés, con sus habilidades antes que su nombre. */
 function Applicants({ job }: { job: OwnJob }) {
@@ -26,22 +26,21 @@ function Applicants({ job }: { job: OwnJob }) {
     <QueryView query={applicants}>
       {(people) =>
         people.length ? (
-          people.map(({ worker_id: id, km, score, reputation, worker_profiles: { profiles: person, worker_skills: skills } }) => (
-            <LinkRow key={id} href={{ pathname: '/profissional', params: { id, trabalho: job.id } }}>
-              <View style={styles.skills}>
-                <SkillReasons
-                  asked={job.job_skills}
-                  known={Object.fromEntries(skills.map(({ skill_id, level }) => [skill_id, level]))}
-                  whose="theirs"
-                />
-              </View>
-              <Text style={text.body}>{person?.full_name}</Text>
-              <ReputationLine value={reputation} />
-              <Text style={text.small}>
-                {t('fit.score', { score })} · {km ? t('ownJobs.nearby', { km }) : t('ownJobs.sameZone')}
-              </Text>
-            </LinkRow>
-          ))
+          people.map((applicant) => {
+            const { worker_id: id, km, score, reputation, review_note: note, worker_profiles: worker } = applicant;
+            const distance = km ? t('ownJobs.nearby', { km }) : t('ownJobs.sameZone');
+            return (
+              <LinkRow key={id} href={{ pathname: '/profissional', params: { id, trabalho: job.id } }}>
+                <View style={styles.reasons}>
+                  <ApplicantReasons asked={job.job_skills} applicant={applicant} />
+                </View>
+                <Text style={text.body}>{worker.profiles?.full_name}</Text>
+                <ReputationLine value={reputation} />
+                <Text style={text.small}>{note ? distance : `${t('fit.score', { score })} · ${distance}`}</Text>
+                {note && <Text style={styles.note}>{t('review.received', { note })}</Text>}
+              </LinkRow>
+            );
+          })
         ) : (
           <Notice>{t('ownJobs.waiting')}</Notice>
         )
@@ -68,7 +67,7 @@ function OwnJobDetails({ job, onClose }: { job: OwnJob; onClose: () => void }) {
       {open && (
         <>
           <Notice>{t('ownJobs.notified', { count: job.notified_count })}</Notice>
-          {job.notified_count > 0 && <Applicants job={job} />}
+          {(job.notified_count > 0 || job.matches[0].count > 0) && <Applicants job={job} />}
           <Button kind="plain" label={t('ownJobs.close')} onPress={onClose} />
         </>
       )}
@@ -114,5 +113,6 @@ export function OwnJobPage({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
-  skills: { gap: spacing.s, marginBottom: spacing.xs },
+  reasons: { gap: spacing.s, marginBottom: spacing.xs },
+  note: { ...text.body, marginTop: spacing.xs },
 });

@@ -17,6 +17,7 @@ export function fakeServer(rows: Rows) {
     auth: {
       getSession: async () => ({ data: { session: { user: { id: '1', email: 'ana@exemplo.com' } } }, error: null }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      signOut: jest.fn(),
     },
     realtime: { setAuth: async () => {} },
     channel: () => channel,

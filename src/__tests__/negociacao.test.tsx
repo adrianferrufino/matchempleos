@@ -7,6 +7,7 @@ import { catalogRows, fakeServer } from '@/testing/server';
 const rows: Record<string, unknown[]> = { ...catalogRows };
 const mockServer = fakeServer(rows);
 jest.mock('@/lib/supabase', () => ({ supabase: mockServer, server: () => mockServer }));
+jest.mock('@/lib/check-in'); // No es algo que haga la persona.
 
 const press = async (name: string) => fireEvent.press(await screen.findByRole('button', { name }));
 const fill = async (label: string, text: string) => fireEvent.changeText(await screen.findByLabelText(label), text);

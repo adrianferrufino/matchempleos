@@ -7,7 +7,9 @@ import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useLanguage } from '@/i18n';
+import { useCheckIn } from '@/lib/check-in';
 import { useLiveUpdates } from '@/lib/jobs';
+import { useOpenedNotice } from '@/lib/push';
 import { queryClient } from '@/lib/query';
 import { SessionProvider, useSession } from '@/lib/session';
 
@@ -25,7 +27,10 @@ function Navigator() {
   const { language } = useLanguage();
   const { session } = useSession();
   const { status } = session;
-  useLiveUpdates(session.status === 'ready' ? session.userId : null);
+  const userId = session.status === 'ready' ? session.userId : null;
+  useLiveUpdates(userId);
+  useCheckIn(userId);
+  useOpenedNotice(!!userId);
 
   useEffect(() => {
     // Los lectores de pantalla y el traductor del navegador se guían por este atributo.
@@ -56,6 +61,7 @@ function Navigator() {
         <Stack.Screen name="perfil/[section]" />
         <Stack.Screen name="perfil/telefone" />
         <Stack.Screen name="trabalho" />
+        <Stack.Screen name="revisao" />
         <Stack.Screen name="profissional" />
         <Stack.Screen name="publicar" />
         <Stack.Screen name="negociacao" />
