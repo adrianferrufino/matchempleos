@@ -1,16 +1,17 @@
-import CircleX from 'lucide-react-native/icons/circle-x';
-import Handshake from 'lucide-react-native/icons/handshake';
-import UserCheck from 'lucide-react-native/icons/user-check';
 import { Fragment, type PropsWithChildren } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
-import { ProblemText } from '@/components/form';
+import { SaveProblem } from '@/components/form';
 import { useJobTexts } from '@/components/job/texts';
 import { useLanguage } from '@/i18n';
-import { resend, termsOf, useOutbox, type Deal, type Message } from '@/lib/deals';
+import { discard, resend, stateOf, termsOf, useOutbox, type Deal, type Message } from '@/lib/deals';
+import { codeOf } from '@/lib/errors';
 import { useAccount } from '@/lib/session';
 import { bento, colors, spacing, text } from '@/theme';
+
+import { dealIcons } from './icons';
+import { useDealTexts } from './texts';
 
 /** Globo de la conversación. Lo propio va a la derecha y en color, y todos dicen de quién son. */
 function Bubble({ mine, footer, children }: PropsWithChildren<{ mine: boolean; footer: string }>) {
@@ -24,11 +25,9 @@ function Bubble({ mine, footer, children }: PropsWithChildren<{ mine: boolean; f
   );
 }
 
-const eventIcons = { chosen: UserCheck, agreed: Handshake, ended: CircleX };
-
 /** Lo que no escribió nadie: qué cambió o qué falta. */
-export function Remark({ kind, children }: { kind?: keyof typeof eventIcons; children: string }) {
-  const Icon = kind && eventIcons[kind];
+export function Remark({ kind, children }: { kind?: keyof typeof dealIcons; children: string }) {
+  const Icon = kind && dealIcons[kind];
   return (
     <View style={styles.remark}>
       {Icon && <Icon color={colors.primary} size={20} />}
@@ -42,14 +41,17 @@ type EntryProps = { deal: Deal; message: Message };
 function Proposal({ deal, message: { id, sender_id, proposals, created_at } }: EntryProps) {
   const { t } = useLanguage();
   const texts = useJobTexts();
-  const mine = sender_id === useAccount().userId;
+  const name = useDealTexts().nameOf(deal);
+  const { userId } = useAccount();
+  const mine = sender_id === userId;
   const terms = termsOf(deal.jobs, proposals);
-  const isCurrent = id === deal.proposal_id && deal.status !== 'ended';
-  const state = isCurrent ? (deal.status === 'agreed' ? 'accepted' : 'waiting') : 'replaced';
+  const dealState = stateOf(deal, userId);
+  const isCurrent = id === deal.proposal_id && dealState !== 'ended' && dealState !== 'cancelled';
+  const state = !isCurrent ? 'replaced' : deal.status === 'open' ? 'waiting' : 'accepted';
   return (
     <View style={[styles.proposal, isCurrent && styles.current, mine && styles.right]}>
       <Text style={text.heading}>
-        {t(mine ? 'chat.proposalMine' : 'chat.proposalTheirs', { name: deal.other_name })}
+        {t(mine ? 'chat.proposalMine' : 'chat.proposalTheirs', { name })}
       </Text>
       <Text style={text.body}>{texts.dates(terms)}</Text>
       <Text style={text.body}>
@@ -71,7 +73,7 @@ function Entry({ deal, message }: EntryProps) {
   const texts = useJobTexts();
   const mine = message.sender_id === useAccount().userId;
   const { kind, body, created_at } = message;
-  const name = deal.other_name;
+  const name = useDealTexts().nameOf(deal);
   if (kind === 'proposal') return <Proposal deal={deal} message={message} />;
   if (kind === 'message') {
     return (
@@ -90,17 +92,21 @@ function Outbox({ deal, messages }: { deal: Deal; messages: Message[] }) {
   const { t } = useLanguage();
   return useOutbox(deal.id)
     .filter(({ id }) => !messages.some((message) => message.id === id))
-    .map(({ id, body, failed }) => (
+    .map(({ id, body, error }) => (
       <Fragment key={id}>
-        <Bubble mine footer={failed ? t('chat.you') : t('chat.sending')}>
+        <Bubble mine footer={error ? t('chat.you') : t('chat.sending')}>
           {body}
         </Bubble>
-        {failed && (
+        {error && (
           <View style={styles.failed}>
-            <ProblemText>{t('chat.failed')}</ProblemText>
-            {deal.status !== 'ended' && (
-              <Button kind="plain" label={t('common.tryAgain')} onPress={() => resend(id)} />
-            )}
+            <SaveProblem error={error} gone="deals.gone" failed="chat.failed" />
+            <View style={styles.choices}>
+              <Button kind="plain" label={t('chat.discard')} onPress={() => discard(id)} />
+              {/* Con una palabra no permitida volvería a fallar. */}
+              {deal.status !== 'ended' && codeOf(error) !== 'PT422' && (
+                <Button kind="plain" label={t('common.tryAgain')} onPress={() => resend(id)} />
+              )}
+            </View>
           </View>
         )}
       </Fragment>
@@ -161,5 +167,6 @@ const styles = StyleSheet.create({
   current: { borderColor: colors.primary },
   right: { alignSelf: 'flex-end' },
   state: { color: colors.primary, fontWeight: '700' },
-  failed: { alignSelf: 'flex-end', alignItems: 'flex-end', gap: spacing.xs },
+  failed: { maxWidth: '86%', alignSelf: 'flex-end', alignItems: 'flex-end', gap: spacing.xs },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: spacing.s },
 });

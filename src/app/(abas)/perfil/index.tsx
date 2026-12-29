@@ -8,6 +8,7 @@ import { Bento, Half, Row, Tile } from '@/components/bento';
 import { LinkRow } from '@/components/link-row';
 import { IdentityTile } from '@/components/profile/identity';
 import { AvailabilityTile, SkillsTile, ZoneTile } from '@/components/profile/tiles';
+import { ReputationTile } from '@/components/reputation';
 import { LoadingScreen, Screen } from '@/components/screen';
 import { TabBar } from '@/components/tab-bar';
 import { LanguageButton, SignOutButton, TopBar } from '@/components/top-bar';
@@ -52,6 +53,7 @@ export default function ProfileScreen() {
       <Bento>
         <Half>
           <IdentityTile profile={profile} editable />
+          <ReputationTile userId={session.userId} />
         </Half>
         <Half>
           {isWorker ? (

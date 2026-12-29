@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Browser, type Page } from '@playwright/test';
 
 import { PASSWORD } from './api';
 
@@ -28,3 +28,13 @@ export async function enter(page: Page, { email }: { email: string }) {
   await signIn(page, email);
   await title(page, 'Trabalhos');
 }
+
+/** Una ventana por cuenta, cada una con su sesión. */
+export const openPages = (browser: Browser, ...accounts: { email: string }[]) =>
+  Promise.all(
+    accounts.map(async (account) => {
+      const page = await browser.newPage({ locale: 'pt-BR' });
+      await enter(page, account);
+      return page;
+    }),
+  );

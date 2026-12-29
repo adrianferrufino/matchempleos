@@ -4,6 +4,7 @@ import { useId, useState, type PropsWithChildren } from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useLanguage, type TranslationKey } from '@/i18n';
+import { codeOf } from '@/lib/errors';
 import { bento, colors, spacing, text } from '@/theme';
 
 import { Touchable } from './touchable';
@@ -23,11 +24,25 @@ export function ProblemText({ children }: { children?: string | null }) {
   );
 }
 
-/** Explica por qué no se guardó algo. P0002 es lo que devuelve el servidor si eso ya no está disponible. */
-export function SaveProblem({ error, gone }: { error: Error | null; gone: TranslationKey }) {
+type SaveProblemProps = {
+  error: Error | null;
+  /** Qué decir si eso ya no se puede hacer. */
+  gone?: TranslationKey;
+  /** Qué decir si no se sabe el motivo. Casi siempre es la conexión. */
+  failed?: TranslationKey;
+};
+
+/** Explica por qué no se guardó algo, según el código que devolvió el servidor. */
+export function SaveProblem({ error, gone = 'common.gone', failed = 'common.saveFailed' }: SaveProblemProps) {
   const { t } = useLanguage();
   if (!error) return null;
-  return <ProblemText>{t('code' in error && error.code === 'P0002' ? gone : 'common.saveFailed')}</ProblemText>;
+  const explanations: Record<string, string> = {
+    P0002: t(gone), // Ya no está disponible.
+    '22023': t(gone), // Todavía no, o ya es tarde.
+    PT422: t('common.forbiddenWord', { word: 'details' in error ? error.details : '' }),
+    PT429: t('common.tooMany'),
+  };
+  return <ProblemText>{explanations[codeOf(error)] ?? t(failed)}</ProblemText>;
 }
 
 type FieldProps = Omit<TextInputProps, 'style'> & { label: string; hint?: string; problem?: string | null };

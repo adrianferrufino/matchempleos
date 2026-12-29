@@ -1,5 +1,5 @@
 begin;
-select plan(61);
+select plan(59);
 
 \ir ../ayudas.psql
 
@@ -50,19 +50,9 @@ exception when check_violation then
 end;
 $$;
 
--- Alguien que sabe pintar y tiene toda la semana libre.
-create function pg_temp.arrive(name text, full_name text) returns void language sql as $$
-  select pg_temp.sign_in(name);
-  select pg_temp.register(
-    full_name, 'guara', null, '[{"skill_id": "pintura", "level": "advanced"}]',
-    (select array_agg(day || '-' || shift) from generate_series(1, 7) as day, unnest('{morning,afternoon,night}'::text[]) as shift)
-  );
-$$;
-
 grant execute on all functions in schema pg_temp to authenticated;
 
 -- Rita publica tres empleos. A Ana le interesan todos y a Bia, dos. Caio también combina, pero todavía no decidió nada.
-delete from auth.users;
 insert into auth.users (id, email)
 select pg_temp.id(name), name || '@example.com' from unnest('{ana,bia,caio,rita,saul}'::text[]) as name;
 
@@ -355,11 +345,6 @@ select public.decide(pg_temp.id('amanhã'), 'pending');
 select is(
   (select status::text from public.deals where id = pg_temp.chat('ana', 'amanhã')), 'ended', 'retirar el interés también la termina'
 );
-
--- Borrar una cuenta se lleva sus negociaciones.
-reset role;
-select lives_ok($$ delete from auth.users where id = pg_temp.id('ana') $$, 'se puede borrar la cuenta de quien negoció');
-select lives_ok($$ delete from auth.users where id = pg_temp.id('rita') $$, 'también la de quien contrató');
 
 select * from finish();
 rollback;

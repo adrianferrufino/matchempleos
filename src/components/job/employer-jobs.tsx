@@ -10,7 +10,7 @@ import { Segments } from '@/components/segments';
 import { TabBar } from '@/components/tab-bar';
 import { LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { activeDeal, endOf, isOpen, useOwnJobs, type OwnJob } from '@/lib/jobs';
+import { dealOf, endOf, isOpen, useOwnJobs, type OwnJob } from '@/lib/jobs';
 import { colors, spacing, text } from '@/theme';
 
 import { JobRow, PagedList } from './lists';
@@ -18,7 +18,7 @@ import { JobRow, PagedList } from './lists';
 function OwnJobRow({ job }: { job: OwnJob }) {
   const { t } = useLanguage();
   const dealTexts = useDealTexts();
-  const deal = activeDeal(job);
+  const deal = dealOf(job);
   const interested = job.matches[0].count;
   const stateText = () => {
     if (deal) return dealTexts.title(deal);

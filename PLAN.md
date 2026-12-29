@@ -38,6 +38,7 @@ En la app en portugués propongo usar "Profissional" y "Contratante". "Empregado
 - **Tarifa.** Por hora, por día o por mes, más el monto. Cualquier cambio crea una versión nueva que la otra parte debe aceptar.
 - **Privacidad.** El empleador ve un perfil solo si esa persona marcó interés y mientras el empleo está abierto o negocian, o si cerraron un acuerdo. De quien contrata como persona se ve el primer nombre. El nombre completo, el teléfono y la dirección exacta se muestran solo después del acuerdo; se piden al proponer o al aceptar.
 - **Rating.** De 1 a 5 con comentario. Se publica cuando ambos calificaron o a los 14 días, para evitar represalias.
+- **Cancelar un acuerdo.** Se puede hasta que empieza el trabajo. El perfil muestra cuántos canceló cada persona, y quien se quedó esperando la puede calificar aunque no hubo trabajo. Si cancela el profesional, el empleo vuelve a abrirse para elegir a otro.
 
 ## 3. Ajustes a tu idea por ley y por reglas de las tiendas
 
@@ -88,12 +89,13 @@ Además hay que guardar los registros de acceso durante 6 meses ([Marco Civil, a
 | 1. Cuentas y perfiles ✔ | Registro, rol, habilidades, zona, disponibilidad | Un empleado y un empleador completan su perfil |
 | 2. Empleos y match ✔ | Publicar, compatibilidad, tarjetas para deslizar, avisos internos | Publicar un empleo avisa solo a los compatibles |
 | 3. Negociación ✔ | Pretendientes, elección, chat, propuestas, acuerdo | Dos cuentas cierran un acuerdo de principio a fin |
-| 4. Confianza | Rating, reportar, bloquear, borrar cuenta, verificación, push y correo, pedir revisión de un match, cancelar un acuerdo, límites contra el abuso al publicar y escribir | Se cumplen todos los ajustes de la sección 3 |
-| 5. Beta cerrada | Brasília y los 3 rubros, revisión legal, correo propio, pruebas de las tiendas | Hay acuerdos reales y visto bueno legal |
+| 4. Confianza | Rating, reportar, bloquear, borrar cuenta, push y correo, pedir revisión de un match, cancelar un acuerdo, límites contra el abuso al publicar y escribir | Se cumplen los ajustes de la sección 3, menos verificar la edad |
+| 5. Beta cerrada | Brasília y los 3 rubros, revisión legal, verificar CPF y edad, correo propio, pruebas de las tiendas | Hay acuerdos reales y visto bueno legal |
 | 6. Lanzamiento | Web, Google Play y App Store | Está publicada en los tres |
 
 - **Pruebas.** Cada fase incluye pruebas automáticas de permisos, compatibilidad y negociación. Yo pruebo la versión web; en teléfonos reales la pruebas tú con una versión instalable.
-- **Lo que falta de las fases 1 a 3.** Probarlas en un teléfono real y con tu proyecto de Supabase. El CPF se pide en la fase 4.
+- **Lo que falta de las fases 1 a 3.** Probarlas en un teléfono real y con tu proyecto de Supabase.
+- **CPF y edad.** Se verifican en la fase 5, con el abogado. Hasta entonces vale la fecha de nacimiento declarada: guardar un dato sensible que nadie verifica solo agrega riesgo.
 - **Antes de la beta.** Pedir a alguien nativo que revise los textos en portugués, contratar el servicio de correo, traducir los correos, exigir la confirmación y quitar `exp://` y `localhost` de las direcciones permitidas en Supabase.
 - **Tiempos.** Estimo unas horas de trabajo mío para las fases 0 a 4; es una estimación, no un compromiso. El calendario lo marcan tus revisiones, el abogado y las tiendas.
 - **Google Play.** Con una cuenta personal nueva hacen falta [12 testers durante 14 días seguidos](https://support.google.com/googleplay/android-developer/answer/14151465) antes de publicar.

@@ -104,3 +104,55 @@ it('en el teléfono, quien contrata propone otro pago y dice dónde es', async (
     p_address: 'QI 9, casa 12',
   });
 });
+
+const agreed = { ...deal, status: 'agreed', proposals: proposal, proposal_id: 'proposta', finishes_at: proposal.finishes_at };
+const finished = {
+  ...agreed,
+  finishes_at: new Date(Date.now() - 60_000).toISOString(),
+  rate_until: new Date(Date.now() + 86_400_000).toISOString(),
+};
+
+it('en el teléfono, antes de cancelar un acuerdo se avisa qué consecuencia tiene', async () => {
+  rows.profiles = [worker];
+  rows.deals = [agreed];
+  await renderRouter('src/app', { initialUrl: '/condicoes?id=negociacao' });
+  await press('Cancelar acordo');
+  expect(
+    await screen.findByText(/^Cancelar o acordo com Carla\? O cancelamento aparece no seu perfil, e Carla pode avaliar você\.$/),
+  ).toBeOnTheScreen();
+  await press('Não');
+  expect(screen.queryByText(/^Cancelar o acordo com/)).not.toBeOnTheScreen();
+  expect(mockServer.rpc).not.toHaveBeenCalled();
+
+  await press('Cancelar acordo');
+  await press('Sim, cancelar');
+  await waitFor(() => expect(mockServer.rpc).toHaveBeenLastCalledWith('cancel_deal', { p_negotiation_id: 'negociacao' }));
+});
+
+it('en el teléfono, cuando el trabajo termina se califica con estrellas y un comentario', async () => {
+  rows.profiles = [worker];
+  rows.deals = [finished];
+  rows.messages = [];
+  rows.ratings = [];
+  await renderRouter('src/app', { initialUrl: '/negociacao?id=negociacao' });
+  expect(await screen.findByText('Trabalho feito · Você pode avaliar')).toBeOnTheScreen();
+  await fireEvent.press(await screen.findByText('Avaliar Carla'));
+
+  await press('Enviar avaliação');
+  expect(await screen.findByText('Escolha de 1 a 5 estrelas.')).toBeOnTheScreen();
+  expect(mockServer.rpc).not.toHaveBeenCalled();
+  await press('4 estrelas: Bom');
+  await fill('Comentário (opcional)', 'Pagou no dia.');
+
+  mockServer.rpc.mockReturnValueOnce({
+    throwOnError: () => Promise.reject(Object.assign(new Error(), { code: 'PT422', details: 'bobo' })),
+  });
+  await press('Enviar avaliação');
+  expect(await screen.findByText('A palavra “bobo” não é permitida aqui. Mude o texto e tente de novo.')).toBeOnTheScreen();
+
+  await press('Enviar avaliação');
+  await waitFor(() => expect(screen).toHavePathname('/negociacao'));
+  const rating = ['rate', { p_id: uuid, p_negotiation_id: 'negociacao', p_stars: 4, p_comment: 'Pagou no dia.' }];
+  expect(mockServer.rpc.mock.calls).toEqual([rating, rating]);
+  expect(mockServer.rpc.mock.calls[0]).toEqual(mockServer.rpc.mock.calls[1]); // El mismo id: no se repite.
+});

@@ -14,6 +14,7 @@ import { useAccount } from '@/lib/session';
 import { text } from '@/theme';
 
 import { ContactFields } from './contact';
+import { useDealTexts } from './texts';
 
 /** Propone fechas, horario y pago. Empieza con las condiciones que valen ahora. */
 export function ProposalForm({ deal, contact: saved }: { deal: Deal; contact: Contact }) {
@@ -23,6 +24,7 @@ export function ProposalForm({ deal, contact: saved }: { deal: Deal; contact: Co
   const [contact, setContact] = useState(saved);
   const [tried, setTried] = useState(false);
   const { mutateAsync } = usePropose(deal.id);
+  const name = useDealTexts().nameOf(deal);
 
   const problems = { ...checkStep('quando', draft), ...checkStep('pagamento', draft) };
   const contactProblems = checkContact(contact, role);
@@ -32,13 +34,8 @@ export function ProposalForm({ deal, contact: saved }: { deal: Deal; contact: Co
   const change = (changes: Partial<JobDraft>) => setDraft({ ...draft, ...changes, id: crypto.randomUUID() });
 
   const send = async () => {
-    try {
-      await mutateAsync({ job: toJob(draft), contact });
-    } catch {
-      return false;
-    }
+    await mutateAsync({ job: toJob(draft), contact });
     router.dismissTo({ pathname: '/negociacao', params: { id: deal.id } });
-    return true;
   };
   const submit = () => {
     setTried(true);
@@ -50,14 +47,14 @@ export function ProposalForm({ deal, contact: saved }: { deal: Deal; contact: Co
       title={t('terms.propose')}
       submitLabel={t('terms.send')}
       problem={tried && firstProblem ? t(firstProblem, payLimits) : null}
-      failedText={t('terms.sendFailed')}
+      failed="terms.sendFailed"
       onSubmit={submit}
     >
       <Text style={text.body}>{t('terms.hint')}</Text>
       <Dates draft={draft} onChange={change} problems={tried ? problems : {}} />
       <Pay draft={draft} onChange={change} problems={tried ? problems : {}} />
       <HomeWorkWarning job={toJob(draft)} />
-      <ContactFields value={contact} onChange={setContact} problems={tried ? contactProblems : {}} name={deal.other_name} />
+      <ContactFields value={contact} onChange={setContact} problems={tried ? contactProblems : {}} name={name} />
     </FormScreen>
   );
 }

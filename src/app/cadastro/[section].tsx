@@ -31,11 +31,7 @@ export default function RegistrationSectionScreen() {
   if (!draft || index < 0) return <Redirect href="/cadastro" />;
 
   const next = sections[index + 1];
-  const finish = async () => {
-    const saved = await saveProfile(draft);
-    if (saved) setProfile(saved);
-    return !!saved;
-  };
+  const finish = async () => setProfile(await saveProfile(draft));
 
   return (
     <SectionForm

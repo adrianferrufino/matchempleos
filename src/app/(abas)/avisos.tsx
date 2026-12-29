@@ -3,14 +3,14 @@ import type { Metadata } from 'expo-router/server';
 import Briefcase from 'lucide-react-native/icons/briefcase';
 import CircleX from 'lucide-react-native/icons/circle-x';
 import FilePen from 'lucide-react-native/icons/file-pen';
-import Handshake from 'lucide-react-native/icons/handshake';
 import Heart from 'lucide-react-native/icons/heart';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
-import UserCheck from 'lucide-react-native/icons/user-check';
+import Star from 'lucide-react-native/icons/star';
 import Users from 'lucide-react-native/icons/users';
 import { useCallback } from 'react';
 import { Text } from 'react-native';
 
+import { dealIcons } from '@/components/deal/icons';
 import { useJobTexts } from '@/components/job/texts';
 import { LinkRow, Moment } from '@/components/link-row';
 import { Notice, QueryView } from '@/components/query-view';
@@ -32,11 +32,10 @@ const icons = {
   workers_found: Users,
   interest: Heart,
   job_closed: CircleX,
-  chosen: UserCheck,
   message: MessageCircle,
   proposal: FilePen,
-  agreed: Handshake,
-  ended: CircleX,
+  rated: Star,
+  ...dealIcons,
 };
 
 function Notices() {

@@ -4,7 +4,6 @@ select plan(62);
 \ir ../ayudas.psql
 
 -- Se cuentan personas y avisos, así que se parte sin los datos que haya. El `rollback` del final los devuelve.
-delete from auth.users;
 insert into auth.users (id, email)
 select pg_temp.id(name), name || '@example.com'
 from unnest('{ana,bia,caio,davi,eva,fabio,gil,rita,saul}'::text[]) as name;

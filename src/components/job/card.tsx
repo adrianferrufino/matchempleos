@@ -5,7 +5,9 @@ import type { ComponentType, PropsWithChildren, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { HeroShapes } from '@/components/mosaic';
+import { ReputationLine } from '@/components/reputation';
 import type { Job } from '@/lib/jobs';
+import type { Reputation } from '@/lib/ratings';
 import { bento, colors, spacing, text } from '@/theme';
 
 import { useJobTexts } from './texts';
@@ -32,8 +34,9 @@ type JobCardProps = PropsWithChildren<{
   job: Job;
   /** 1 si el trabajo es el tema de la pantalla. */
   headingLevel?: 1 | 2;
-  /** Quién contrata. */
+  /** Quién contrata, y qué se sabe de sus trabajos anteriores. */
   by?: string | null;
+  reputation?: Reputation | null;
   /** Qué tan lejos queda. */
   distance?: string;
   /** Celda que cambia según quién mira. */
@@ -44,7 +47,7 @@ type JobCardProps = PropsWithChildren<{
  * Un trabajo con sus condiciones, en un mosaico propio. La misma tarjeta se desliza, se revisa y se consulta.
  * Dentro van las razones: qué se pide y, si alguien lo compara con su perfil, qué combina.
  */
-export function JobCard({ job, headingLevel = 2, by, distance, cell, children }: JobCardProps) {
+export function JobCard({ job, headingLevel = 2, by, reputation = null, distance, cell, children }: JobCardProps) {
   const texts = useJobTexts();
   const total = texts.total(job);
   return (
@@ -56,6 +59,7 @@ export function JobCard({ job, headingLevel = 2, by, distance, cell, children }:
             {texts.title(job)}
           </Text>
           {!!by && <Text style={styles.by}>{by}</Text>}
+          <ReputationLine value={reputation} onColor />
         </View>
         <View style={styles.beside}>
           <Text style={styles.pay}>{texts.pay(job)}</Text>

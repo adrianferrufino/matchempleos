@@ -13,9 +13,10 @@ type JobRow = Schema['Tables']['jobs']['Row'];
 
 export type AskedSkill = { skill_id: string; level: Level; required: boolean };
 type Asks = { job_skills: AskedSkill[] };
+type DealRow = Schema['Views']['deals']['Row'];
 /** Lo que se muestra de una negociación al mirar su trabajo. */
-export type ActiveDeal = Pick<Schema['Views']['deals']['Row'], 'id' | 'worker_id' | 'status' | 'other_name'>;
-type Deals = { deals: ActiveDeal[] }; // Solo aquellas en las que participa quien mira.
+export type JobDeal = Pick<DealRow, 'id' | 'worker_id' | 'status' | 'other_name' | 'finishes_at' | 'cancelled_by'>;
+type Deals = { deals: JobDeal[] }; // Solo aquellas en las que participa quien mira.
 
 /** Lo que se muestra de un trabajo, esté publicado o por publicar. */
 export type Job = Schedule & Pay & Pick<JobRow, 'id' | 'zone_id' | 'details'> & Asks;
@@ -30,7 +31,7 @@ export type Decision = { offer: Offer; status: Schema['Enums']['match_status'] }
 const PAGE = 20;
 const NOTICES = 50;
 export const ASKED = 'job_skills (skill_id, level, required)';
-const DEALS = 'deals (id, worker_id, status, other_name)';
+const DEALS = 'deals (id, worker_id, status, other_name, finishes_at, cancelled_by)';
 const OFFER = `*, ${ASKED}, ${DEALS}` as const;
 const OWN_JOB = `*, ${ASKED}, ${DEALS}, matches (count)` as const;
 
@@ -103,9 +104,14 @@ export function endOf(job: OwnJob | Offer) {
   return wasClosed ? 'job.closed' : 'job.started';
 }
 
-/** La negociación abierta o el acuerdo de un trabajo. Hay una sola a la vez. */
-export function activeDeal({ deals }: Deals) {
-  return deals.find(({ status }) => status !== 'ended');
+/** Si el trabajo acordado ya terminó. */
+export function isFinished({ finishes_at, cancelled_by }: Pick<DealRow, 'finishes_at' | 'cancelled_by'>) {
+  return !cancelled_by && !!finishes_at && new Date(finishes_at) <= new Date();
+}
+
+/** La negociación abierta de un trabajo, o su acuerdo aunque ya se haya cumplido. Hay una sola a la vez. */
+export function dealOf({ deals }: Deals) {
+  return deals.find((deal) => deal.status !== 'ended' || isFinished(deal));
 }
 
 /** Los profesionales interesados en un trabajo, del más compatible al menos. */

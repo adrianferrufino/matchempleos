@@ -22,6 +22,9 @@ export const deal: Deal = {
   proposal_id: null,
   proposed_by: null,
   updated_at: '2027-01-02T12:00:00Z',
+  finishes_at: null,
+  cancelled_by: null,
+  rate_until: null,
   other_name: 'Carla',
   proposals: null,
   jobs: {
@@ -42,4 +45,10 @@ export const deal: Deal = {
 };
 
 /** Las mismas fechas, por R$ 200 en vez de R$ 180. */
-export const proposal = { ...terms, id: 'proposta', pay_unit: 'day' as const, pay_cents: 20000 };
+export const proposal = {
+  ...terms,
+  id: 'proposta',
+  pay_unit: 'day' as const,
+  pay_cents: 20000,
+  finishes_at: `${nextWeek}T20:00:00Z`,
+};

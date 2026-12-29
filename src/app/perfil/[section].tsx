@@ -25,11 +25,8 @@ function Editor({ section, saved, catalog }: { section: Section; saved: Profile;
   const [draft, setDraft] = useState(saved);
 
   const save = async () => {
-    const profile = await saveProfile(draft);
-    if (!profile) return false;
-    setProfile(profile);
+    setProfile(await saveProfile(draft));
     goBack('/perfil'); // Se puede llegar desde el perfil o desde un trabajo al que le falta algo.
-    return true;
   };
 
   return (

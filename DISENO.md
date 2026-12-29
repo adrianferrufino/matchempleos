@@ -51,10 +51,19 @@ En Android 11 o anterior no hay desenfoque: queda solo el fondo aclarado.
 |---|---|
 | Lo acordado está siempre a la vista | Encima de la conversación: a quién le toca responder y las condiciones que valen ahora |
 | La conversación no se mueve sola | Sigue el final, salvo que la persona haya subido a leer |
-| Un mensaje que no salió se ve | Queda con "Não foi enviada" y "Tentar de novo" mientras la app siga abierta, y no se repite |
+| Un mensaje que no salió se ve | Queda con el motivo, "Tentar de novo" y "Apagar" mientras la app siga abierta, y no se repite |
 | Se dice qué cambió | Cada diferencia con lo publicado muestra también el valor anterior |
 | Nadie acepta algo que cambió mientras lo leía | "Aceitar e fechar acordo" desaparece hasta tocar "Já conferi" |
 | Un dato privado se explica donde se pide | Bajo el teléfono y la dirección dice quién los ve y cuándo |
+
+## Confianza
+
+| Regla | Aquí |
+|---|---|
+| Las estrellas nunca van solas | Siempre dicen cuántas personas calificaron, cuántos trabajos hizo y cuántos acuerdos canceló |
+| Quien empieza no queda mal parado | Dice "Ainda sem avaliações", no cero estrellas |
+| Se explica la consecuencia antes de confirmar | "O cancelamento aparece no seu perfil, e Carla pode avaliar você." |
+| Una pregunta se responde con "Não" | Nunca con "Cancelar", que se confundiría con cancelar el acuerdo |
 
 ## Textos
 

@@ -1,19 +1,10 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 import { addDays } from '../src/lib/schedule';
-import { createEmployer, createWorker, markInterest, nextWeek } from './api';
-import { button, enter, follow, link, press, title } from './app';
+import { createEmployer, createWorker, markInterest, nextWeek, terms } from './api';
+import { button, follow, link, openPages, press, title } from './app';
 
-// Cada prueba usa servicios distintos, también de los de `trabalhos.spec.ts`: corren a la vez en la misma base.
-
-const openPages = (browser: Browser, ...accounts: { email: string }[]) =>
-  Promise.all(
-    accounts.map(async (account) => {
-      const page = await browser.newPage({ locale: 'pt-BR' });
-      await enter(page, account);
-      return page;
-    }),
-  );
+// Cada prueba usa servicios que ninguna otra usa, tampoco en los demás archivos: corren a la vez en la misma base.
 
 const write = async (page: Page, body: string) => {
   await page.getByLabel('Mensagem').fill(body);
@@ -138,11 +129,8 @@ test('si una persona acepta justo cuando la otra cambia la propuesta, vale una s
       const { error } = await ana.client.rpc('propose', {
         p_id: id,
         p_negotiation_id: dealId,
+        ...terms,
         ...dates,
-        p_weekdays: [1, 2, 3, 4, 5, 6, 7],
-        p_starts_at: '08:00',
-        p_ends_at: '17:00',
-        p_pay_unit: 'day',
         p_pay_cents: cents,
         p_phone: '61999998888',
       });

@@ -4,13 +4,15 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/button';
 import { DealLink } from '@/components/deal/link';
+import { useDealTexts } from '@/components/deal/texts';
 import { LinkRow } from '@/components/link-row';
 import { Notice, QueryView } from '@/components/query-view';
 import { Question } from '@/components/question';
+import { ReputationLine } from '@/components/reputation';
 import { Screen } from '@/components/screen';
 import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { activeDeal, endOf, isOpen, useApplicants, useCloseJob, useOwnJob, type OwnJob } from '@/lib/jobs';
+import { dealOf, endOf, isOpen, useApplicants, useCloseJob, useOwnJob, type OwnJob } from '@/lib/jobs';
 import { spacing, text } from '@/theme';
 
 import { Cell, JobCard } from './card';
@@ -24,7 +26,7 @@ function Applicants({ job }: { job: OwnJob }) {
     <QueryView query={applicants}>
       {(people) =>
         people.length ? (
-          people.map(({ worker_id: id, km, score, worker_profiles: { profiles: person, worker_skills: skills } }) => (
+          people.map(({ worker_id: id, km, score, reputation, worker_profiles: { profiles: person, worker_skills: skills } }) => (
             <LinkRow key={id} href={{ pathname: '/profissional', params: { id, trabalho: job.id } }}>
               <View style={styles.skills}>
                 <SkillReasons
@@ -34,6 +36,7 @@ function Applicants({ job }: { job: OwnJob }) {
                 />
               </View>
               <Text style={text.body}>{person?.full_name}</Text>
+              <ReputationLine value={reputation} />
               <Text style={text.small}>
                 {t('fit.score', { score })} · {km ? t('ownJobs.nearby', { km }) : t('ownJobs.sameZone')}
               </Text>
@@ -50,7 +53,7 @@ function Applicants({ job }: { job: OwnJob }) {
 function OwnJobDetails({ job, onClose }: { job: OwnJob; onClose: () => void }) {
   const { t } = useLanguage();
   const open = isOpen(job);
-  const deal = activeDeal(job);
+  const deal = dealOf(job);
   return (
     <>
       {deal && <DealLink deal={deal} />}
@@ -83,7 +86,8 @@ export function OwnJobPage({ id }: { id: string }) {
   const job = useOwnJob(id);
   const close = useCloseJob();
   const [closing, setClosing] = useState(false);
-  const deal = job.data && activeDeal(job.data);
+  const deal = job.data && dealOf(job.data);
+  const dealTexts = useDealTexts();
   return (
     <Screen
       narrow
@@ -91,7 +95,7 @@ export function OwnJobPage({ id }: { id: string }) {
       footer={
         closing && (
           <Question confirmLabel={t('ownJobs.closeConfirm')} mutation={close} id={id} onDone={() => setClosing(false)}>
-            {[t('ownJobs.closeQuestion'), deal && t('ownJobs.closeDeal', { name: deal.other_name })].filter(Boolean).join(' ')}
+            {[t('ownJobs.closeQuestion'), deal && t('ownJobs.closeDeal', { name: dealTexts.nameOf(deal) })].filter(Boolean).join(' ')}
           </Question>
         )
       }

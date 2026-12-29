@@ -7,7 +7,7 @@ import { Notice, QueryView } from '@/components/query-view';
 import { Screen } from '@/components/screen';
 import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { activeDeal, endOf, useDecide, useOffer, type Offer } from '@/lib/jobs';
+import { dealOf, endOf, useDecide, useOffer, type Offer } from '@/lib/jobs';
 import { text } from '@/theme';
 
 import { AnswerButtons } from './answer';
@@ -17,7 +17,7 @@ import { OfferCard } from './offer';
 function OfferActions({ offer, decide }: { offer: Offer; decide: ReturnType<typeof useDecide> }) {
   const { t } = useLanguage();
   const { mutate, isPending } = decide;
-  if (!offer.open || activeDeal(offer)) return null;
+  if (!offer.open || dealOf(offer)) return null;
   if (offer.status === 'interested') {
     return (
       <Button
@@ -35,6 +35,28 @@ function OfferActions({ offer, decide }: { offer: Offer; decide: ReturnType<type
       canDismiss={offer.status === 'pending'}
       onAnswer={(status) => mutate({ offer, status })}
     />
+  );
+}
+
+/** Quién contrata: lo que cuenta de sí y lo que opinaron otros profesionales. */
+function Employer({ offer }: { offer: Offer }) {
+  const { t } = useLanguage();
+  const hasRatings = !!offer.reputation?.ratings;
+  if (!offer.employer_about && !hasRatings) return null;
+  return (
+    <Panel>
+      <Text role="heading" aria-level={2} style={text.heading}>
+        {offer.employer_name}
+      </Text>
+      {!!offer.employer_about && <Text style={text.body}>{offer.employer_about}</Text>}
+      {hasRatings && (
+        <Button
+          kind="plain"
+          label={t('rating.see')}
+          href={{ pathname: '/avaliacoes', params: { id: offer.employer_id } }}
+        />
+      )}
+    </Panel>
   );
 }
 
@@ -67,21 +89,14 @@ export function OfferPage({ id }: { id: string }) {
       <QueryView query={query}>
         {(offer) => {
           if (!offer) return <Notice>{t('job.gone')}</Notice>;
-          const deal = activeDeal(offer);
+          const deal = dealOf(offer);
           const notice = noticeOf(offer);
           return (
             <>
               {deal && <DealLink deal={deal} />}
               {!deal && notice && <Notice>{notice}</Notice>}
               <OfferCard offer={offer} headingLevel={1} />
-              {!!offer.employer_about && (
-                <Panel>
-                  <Text role="heading" aria-level={2} style={text.heading}>
-                    {offer.employer_name}
-                  </Text>
-                  <Text style={text.body}>{offer.employer_about}</Text>
-                </Panel>
-              )}
+              <Employer offer={offer} />
             </>
           );
         }}

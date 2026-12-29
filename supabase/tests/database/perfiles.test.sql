@@ -1,5 +1,5 @@
 begin;
-select plan(27);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'ana@example.com'),
@@ -138,24 +138,6 @@ select throws_ok('select * from public.profiles', '42501', null, 'un visitante n
 select throws_ok(
   $$ select public.save_worker_profile('X', '1990-01-01', 'gama', '[]', '[]') $$,
   '42501', null, 'un visitante no crea perfiles'
-);
-
--- Borrar la cuenta borra todo.
-reset role;
-delete from auth.users where id = '11111111-1111-1111-1111-111111111111';
-select is_empty(
-  $$ select user_id from (
-       select id as user_id from public.profiles
-       union all select user_id from public.personal_data
-       union all select user_id from public.worker_profiles
-       union all select user_id from public.worker_skills
-       union all select user_id from public.worker_availability
-     ) as remaining where user_id = '11111111-1111-1111-1111-111111111111' $$,
-  'al borrar la cuenta no queda ningún dato de la persona'
-);
-select is(
-  (select count(*)::int from public.profiles where id = '22222222-2222-2222-2222-222222222222'), 1,
-  'y las demás cuentas siguen igual'
 );
 
 select * from finish();

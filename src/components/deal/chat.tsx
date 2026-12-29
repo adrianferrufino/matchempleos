@@ -15,13 +15,13 @@ import { Notice, QueryView } from '@/components/query-view';
 import { Screen } from '@/components/screen';
 import { BackButton } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { stateOf, termsOf, useDeal, useMessages, useReadNotices, type Deal } from '@/lib/deals';
-import { useAccount } from '@/lib/session';
+import { termsOf, useDeal, useMessages, useReadNotices, type Deal } from '@/lib/deals';
 import { colors, spacing, text } from '@/theme';
 
-import { ChooseAnother } from './choose';
 import { Composer } from './composer';
 import { Log, Remark } from './log';
+import { NextSteps } from './next-steps';
+import { DealRatings } from './ratings';
 import { useDealTexts } from './texts';
 
 const NEAR = 60;
@@ -61,7 +61,7 @@ function useFollowEnd() {
 function Header({ deal }: { deal?: Deal | null }) {
   const { t } = useLanguage();
   const texts = useJobTexts();
-  const { userId } = useAccount();
+  const dealTexts = useDealTexts();
   const terms = deal && termsOf(deal.jobs, deal.proposals);
   return (
     <View style={styles.header}>
@@ -69,14 +69,14 @@ function Header({ deal }: { deal?: Deal | null }) {
         <BackButton />
         <View style={styles.names}>
           <Text role="heading" aria-level={1} style={styles.name}>
-            {deal ? t('deals.with', { name: deal.other_name }) : t('deals.title')}
+            {deal ? t('deals.with', { name: dealTexts.nameOf(deal) }) : t('deals.title')}
           </Text>
           {deal && <Text style={text.small}>{texts.title(deal.jobs)}</Text>}
         </View>
       </View>
       {deal && terms && (
         <LinkRow href={{ pathname: '/condicoes', params: { id: deal.id } }}>
-          <Text style={styles.state}>{t(`deals.${stateOf(deal, userId)}`)}</Text>
+          <Text style={styles.state}>{dealTexts.state(deal)}</Text>
           <Text style={text.small}>
             {texts.pay(terms)} · {texts.dates(terms)}
           </Text>
@@ -90,7 +90,7 @@ function Conversation({ deal, follow }: { deal: Deal; follow: () => void }) {
   const { t } = useLanguage();
   const texts = useDealTexts();
   const messages = useMessages(deal.id);
-  const deadline = texts.deadline(deal);
+  const pending = texts.deadline(deal) ?? texts.rating(deal);
   useReadNotices(deal.id);
   // Un mensaje nuevo puede no cambiar el alto: si hay más de una página, el más viejo sale de la lista.
   useLayoutEffect(follow);
@@ -108,7 +108,8 @@ function Conversation({ deal, follow }: { deal: Deal; follow: () => void }) {
           )}
           {deal.status === 'open' && <Remark>{t('chat.hint')}</Remark>}
           <Log deal={deal} messages={pages.flat().reverse()} />
-          {deadline && <Remark>{deadline}</Remark>}
+          <DealRatings deal={deal} />
+          {pending && <Remark>{pending}</Remark>}
         </>
       )}
     </QueryView>
@@ -126,7 +127,12 @@ export function Chat({ id }: { id: string }) {
       title={t('deals.title')}
       header={<Header deal={deal} />}
       footer={
-        deal && (deal.status === 'ended' ? <ChooseAnother deal={deal} /> : <Composer dealId={deal.id} onSend={goToEnd} />)
+        deal && (
+          <View style={styles.footer}>
+            <NextSteps deal={deal} />
+            {deal.status !== 'ended' && <Composer dealId={deal.id} onSend={goToEnd} />}
+          </View>
+        )
       }
       scroll={scroll}
     >
@@ -143,4 +149,5 @@ const styles = StyleSheet.create({
   names: { flex: 1 },
   name: { ...text.heading, fontSize: 18, lineHeight: 24 },
   state: { ...text.heading, color: colors.primary },
+  footer: { gap: spacing.s },
 });

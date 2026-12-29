@@ -2,7 +2,7 @@
 
 App para web, Android y iOS que conecta a quien busca trabajos de pocos días con quien necesita contratar. El nombre es provisional. El plan completo está en [PLAN.md](PLAN.md).
 
-**Estado: Fase 3 (negociación).** Un contratante publica un empleo y la app avisa al momento solo a los profesionales compatibles. Ellos deslizan las tarjetas, y quien publicó elige a uno de los interesados. Los dos conversan, se proponen fechas, horario y pago, y cierran un acuerdo: recién ahí ven el teléfono y la dirección. Está en portugués y español. Todavía no hay calificaciones, ni avisos con la app cerrada.
+**Estado: Fase 4 (confianza), en curso.** Un contratante publica un empleo y la app avisa al momento solo a los profesionales compatibles. Ellos deslizan las tarjetas, y quien publicó elige a uno de los interesados. Los dos conversan, se proponen fechas, horario y pago, y cierran un acuerdo: recién ahí ven el teléfono y la dirección. Al terminar el trabajo se califican, y cada perfil muestra las estrellas, los trabajos hechos y los acuerdos cancelados. Está en portugués y español. Todavía no se puede bloquear, denunciar ni borrar la cuenta, ni hay avisos con la app cerrada.
 
 ## Abrir la app
 

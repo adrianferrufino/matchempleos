@@ -54,6 +54,17 @@ type Account = Awaited<ReturnType<typeof createAccount>>;
 export const markInterest = ({ client }: Account, jobId: string) =>
   client.rpc('decide', { p_job_id: jobId, p_status: 'interested' }).throwOnError();
 
+/** Lo que se publica y se acuerda si una prueba no dice otra cosa. */
+export const terms = {
+  p_starts_on: nextWeek,
+  p_ends_on: nextWeek,
+  p_weekdays: [1, 2, 3, 4, 5, 6, 7],
+  p_starts_at: '08:00',
+  p_ends_at: '17:00',
+  p_pay_unit: 'day',
+  p_pay_cents: 18000,
+} satisfies Partial<Args['publish_job']['Args']>;
+
 /** Una empresa de Guará que publica trabajos para la semana que viene. */
 export async function createEmployer(request: APIRequestContext, company: string) {
   const account = await createAccount(request);
@@ -73,13 +84,7 @@ export async function createEmployer(request: APIRequestContext, company: string
       .rpc('publish_job', {
         p_id: id,
         p_zone_id: 'guara',
-        p_starts_on: nextWeek,
-        p_ends_on: nextWeek,
-        p_weekdays: [1, 2, 3, 4, 5, 6, 7],
-        p_starts_at: '08:00',
-        p_ends_at: '17:00',
-        p_pay_unit: 'day',
-        p_pay_cents: 18000,
+        ...terms,
         p_details: 'Levar avental.',
         p_skills: [{ skill_id: skill, level: 'basic', required: true }],
         ...changes,
@@ -89,10 +94,22 @@ export async function createEmployer(request: APIRequestContext, company: string
   };
   const choose = async (jobId: string, worker: Account) =>
     (await account.client.rpc('choose_worker', { p_job_id: jobId, p_worker_id: worker.id }).throwOnError()).data;
+  /** Cierra un acuerdo con un interesado, con las condiciones publicadas. */
+  const agree = async (jobId: string, worker: Account) => {
+    const dealId = await choose(jobId, worker);
+    const proposalId = crypto.randomUUID();
+    await worker.client
+      .rpc('propose', { p_id: proposalId, p_negotiation_id: dealId, ...terms, p_phone: '61999998888' })
+      .throwOnError();
+    await account.client
+      .rpc('accept_proposal', { p_proposal_id: proposalId, p_phone: '6133334444', p_address: 'QI 9, casa 12' })
+      .throwOnError();
+    return dealId;
+  };
   /** Para que lo publicado no aparezca en otra corrida de las pruebas. */
   const closeAll = async () => {
     const { data } = await account.client.from('jobs').select('id').is('closed_at', null).throwOnError();
     await Promise.all(data.map(({ id }) => account.client.rpc('close_job', { p_job_id: id })));
   };
-  return { ...account, publish, choose, closeAll };
+  return { ...account, publish, choose, agree, closeAll };
 }

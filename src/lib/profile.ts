@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { Constants, type Database } from './database.types';
 import type { MinimumWage } from './pay';
-import { server, supabase } from './supabase';
+import { server } from './supabase';
 import { formatDate, parseDate } from './validation';
 
 type Enums = Database['public']['Enums'];
@@ -92,7 +92,7 @@ export async function fetchProfile(client: Client, userId: string): Promise<Prof
 
   const { worker_profiles: worker, employer_profiles: employer } = data;
   const profile = emptyProfile(data.role);
-  profile.fullName = data.full_name;
+  profile.fullName = data.full_name ?? '';
   profile.birthDate = formatDate((data.personal_data?.birth_date ?? '').split('-').reverse().join(''));
   if (worker) {
     profile.zoneId = worker.zone_id;
@@ -121,9 +121,8 @@ export async function fetchDistances(zoneId: string) {
   return data;
 }
 
-/** Guarda el perfil completo de una vez y lo devuelve como quedó, o null si falló. */
-export async function saveProfile(draft: Profile): Promise<Profile | null> {
-  if (!supabase) return null;
+/** Guarda el perfil completo de una vez y lo devuelve como quedó. */
+export async function saveProfile(draft: Profile): Promise<Profile> {
   const profile: Profile = {
     ...draft,
     fullName: draft.fullName.trim(),
@@ -136,9 +135,9 @@ export async function saveProfile(draft: Profile): Promise<Profile | null> {
     p_zone_id: profile.zoneId ?? '',
     p_about: profile.about,
   };
-  const { error } =
+  const saving =
     profile.role === 'worker'
-      ? await supabase.rpc('save_worker_profile', {
+      ? server().rpc('save_worker_profile', {
           ...common,
           p_max_distance_km: profile.maxDistanceKm ?? undefined,
           p_skills: Object.entries(profile.skills).map(([skill_id, level]) => ({ skill_id, level })),
@@ -147,11 +146,11 @@ export async function saveProfile(draft: Profile): Promise<Profile | null> {
             return { weekday, shift };
           }),
         })
-      : await supabase.rpc('save_employer_profile', {
+      : server().rpc('save_employer_profile', {
           ...common,
           p_kind: profile.kind,
           p_company_name: profile.companyName || undefined,
         });
-  if (error) console.warn(`No se guardó el perfil: ${error.code} ${error.message}`);
-  return error ? null : profile;
+  await saving.throwOnError();
+  return profile;
 }

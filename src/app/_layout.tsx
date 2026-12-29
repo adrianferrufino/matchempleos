@@ -61,6 +61,8 @@ function Navigator() {
         <Stack.Screen name="negociacao" />
         <Stack.Screen name="condicoes" />
         <Stack.Screen name="proposta" />
+        <Stack.Screen name="avaliar" />
+        <Stack.Screen name="avaliacoes" />
       </Stack.Protected>
       <Stack.Protected {...protect('failed')}>
         <Stack.Screen name="sem-conexao" />

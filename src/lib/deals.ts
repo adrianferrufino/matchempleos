@@ -5,7 +5,17 @@ import { useEffect, useSyncExternalStore } from 'react';
 import type { TranslationKey } from '@/i18n';
 
 import type { Database } from './database.types';
-import { ASKED, markNoticesRead, onSettled, termArgs, useNotices, usePages, type AskedSkill, type Job } from './jobs';
+import {
+  ASKED,
+  isFinished,
+  markNoticesRead,
+  onSettled,
+  termArgs,
+  useNotices,
+  usePages,
+  type AskedSkill,
+  type Job,
+} from './jobs';
 import type { Role } from './profile';
 import { queryClient } from './query';
 import { server } from './supabase';
@@ -36,10 +46,12 @@ export function termsOf(job: PublishedJob, proposal: Proposal | null): Job {
 }
 
 /** En qué está una negociación para quien la mira: "mine" si propuso y espera, "theirs" si le toca responder. */
-export function stateOf({ status, proposed_by }: Deal, userId: string) {
-  if (status !== 'open') return status;
-  if (!proposed_by) return 'new';
-  return proposed_by === userId ? 'mine' : 'theirs';
+export function stateOf(deal: Deal, userId: string) {
+  if (deal.cancelled_by) return 'cancelled';
+  if (isFinished(deal)) return 'finished';
+  if (deal.status !== 'open') return deal.status;
+  if (!deal.proposed_by) return 'new';
+  return deal.proposed_by === userId ? 'mine' : 'theirs';
 }
 
 /** Hasta cuándo el contratante tiene que esperar la respuesta del profesional, o null si ya puede elegir a otro. */
@@ -151,14 +163,19 @@ export function useAccept() {
   });
 }
 
-export function useEndDeal() {
+/** Lo que termina una negociación: sin acuerdo, con el acuerdo cancelado o con el trabajo hecho. */
+function useEnding(action: 'end_negotiation' | 'cancel_deal' | 'finish_job') {
   return useMutation({
     mutationFn: async (dealId: string) => {
-      await server().rpc('end_negotiation', { p_negotiation_id: dealId }).throwOnError();
+      await server().rpc(action, { p_negotiation_id: dealId }).throwOnError();
     },
     onSettled,
   });
 }
+
+export const useEndDeal = () => useEnding('end_negotiation');
+export const useCancelDeal = () => useEnding('cancel_deal');
+export const useFinishJob = () => useEnding('finish_job');
 
 export type Outgoing = { id: string; dealId: string; body: string };
 const SEND = ['send'];
@@ -182,16 +199,26 @@ export function useOutbox(dealId: string) {
       mutationKey: SEND,
       predicate: ({ state }) => state.status !== 'success' && (state.variables as Outgoing).dealId === dealId,
     },
-    select: ({ state }) => ({ ...(state.variables as Outgoing), failed: state.status === 'error' }),
+    select: ({ state }) => ({ ...(state.variables as Outgoing), error: state.error }),
   });
+}
+
+function findOutgoing(id: string) {
+  const isIt = ({ state }: { state: { variables?: unknown } }) => (state.variables as Outgoing).id === id;
+  return queryClient.getMutationCache().find<unknown, Error, Outgoing>({ mutationKey: SEND, predicate: isIt });
 }
 
 /** Vuelve a mandar un mensaje que falló. Lleva el mismo `id`, así que si en realidad había llegado no se repite. */
 export function resend(id: string) {
-  const isIt = ({ state }: { state: { variables?: unknown } }) => (state.variables as Outgoing).id === id;
-  const failed = queryClient.getMutationCache().find<unknown, Error, Outgoing>({ mutationKey: SEND, predicate: isIt });
+  const failed = findOutgoing(id);
   // Si vuelve a fallar, el mensaje lo muestra.
   if (failed?.state.variables) failed.execute(failed.state.variables).catch(() => {});
+}
+
+/** Quita de la vista un mensaje que falló. */
+export function discard(id: string) {
+  const failed = findOutgoing(id);
+  if (failed) queryClient.getMutationCache().remove(failed);
 }
 
 /** Da por leídos los avisos de una negociación mientras se la está mirando. */

@@ -26,8 +26,8 @@ type SectionFormProps = Omit<SectionProps, 'problems'> & {
   section: Section;
   progress?: string;
   submitLabel: string;
-  /** Se llama solo si no falta nada. Devuelve false si no se pudo guardar. */
-  onSubmit: () => void | Promise<boolean>;
+  /** Se llama solo si no falta nada. */
+  onSubmit: () => void | Promise<void>;
 };
 
 /** Una parte del perfil. Se usa igual al registrarse y al editar. */

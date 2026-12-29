@@ -13,14 +13,25 @@ import { Question } from '@/components/question';
 import { Screen } from '@/components/screen';
 import { BackButton, LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
-import { checkContact, deadlineOf, stateOf, termsOf, useAccept, useEndDeal, type Contact, type Deal } from '@/lib/deals';
+import {
+  checkContact,
+  deadlineOf,
+  stateOf,
+  termsOf,
+  useAccept,
+  useCancelDeal,
+  useEndDeal,
+  useFinishJob,
+  type Contact,
+  type Deal,
+} from '@/lib/deals';
 import type { Job } from '@/lib/jobs';
 import { startOf } from '@/lib/schedule';
 import { useAccount } from '@/lib/session';
 import { spacing, text } from '@/theme';
 
-import { ChooseAnother } from './choose';
 import { AgreedContact, ContactFields } from './contact';
+import { NextSteps } from './next-steps';
 import { useDealTexts } from './texts';
 
 /** Qué cambió respecto de lo publicado. */
@@ -39,27 +50,51 @@ function Changes({ published, terms }: { published: Job; terms: Job }) {
     ));
 }
 
+type Ending = 'end' | 'cancel' | 'finish';
+
+/** Pregunta antes de terminar una negociación, de cancelar un acuerdo o de dar el trabajo por hecho. */
+function EndingQuestion({ ending, deal, onDone }: { ending: Ending; deal: Deal; onDone: () => void }) {
+  const { t } = useLanguage();
+  const { role } = useAccount().profile;
+  const mutations = { end: useEndDeal(), cancel: useCancelDeal(), finish: useFinishJob() };
+  const texts = {
+    end: { question: role === 'worker' ? 'terms.endWorker' : 'terms.endEmployer', confirm: 'ownJobs.closeConfirm' },
+    cancel: { question: 'terms.cancelQuestion', confirm: 'terms.cancelConfirm' },
+    finish: { question: 'terms.finishQuestion', confirm: 'terms.finishConfirm' },
+  } as const;
+  const { question, confirm } = texts[ending];
+  return (
+    <Question confirmLabel={t(confirm)} mutation={mutations[ending]} id={deal.id} onDone={onDone}>
+      {t(question, { name: useDealTexts().nameOf(deal) })}
+    </Question>
+  );
+}
+
 /** Las condiciones que valen ahora, y lo que cada uno puede hacer con ellas. */
 export function Terms({ deal, contact: saved }: { deal: Deal; contact: Contact }) {
   const { t } = useLanguage();
   const texts = useDealTexts();
   const { userId, profile } = useAccount();
   const { role } = profile;
-  const { jobs: published, proposals: proposal, other_name: name } = deal;
+  const { jobs: published, proposals: proposal } = deal;
+  const name = texts.nameOf(deal);
   const terms = termsOf(published, proposal);
   const state = stateOf(deal, userId);
 
   const [contact, setContact] = useState(saved);
   const [tried, setTried] = useState(false);
   const [readId, setReadId] = useState(proposal?.id);
-  const [ending, setEnding] = useState(false);
+  const [ending, setEnding] = useState<Ending | null>(null);
   const accept = useAccept();
-  const end = useEndDeal();
 
   const problems = checkContact(contact, role);
   const [firstProblem] = Object.values(problems);
   const isPast = startOf(terms) <= new Date();
   const canAccept = state === 'theirs' && !isPast;
+  const explanation =
+    state === 'cancelled'
+      ? (`terms.cancelled${deal.cancelled_by === userId ? 'Mine' : 'Theirs'}` as const)
+      : (`terms.${state}` as const);
   const submit = (proposalId: string) => {
     setTried(true);
     if (!firstProblem) accept.mutate({ proposalId, contact });
@@ -90,7 +125,9 @@ export function Terms({ deal, contact: saved }: { deal: Deal; contact: Contact }
       </>
     ),
     agreed: null,
-    ended: <ChooseAnother deal={deal} />,
+    finished: <NextSteps deal={deal} />,
+    cancelled: <NextSteps deal={deal} />,
+    ended: <NextSteps deal={deal} />,
   }[state];
 
   return (
@@ -99,14 +136,7 @@ export function Terms({ deal, contact: saved }: { deal: Deal; contact: Contact }
       title={t('terms.title')}
       footer={
         ending ? (
-          <Question
-            confirmLabel={t('ownJobs.closeConfirm')}
-            mutation={end}
-            id={deal.id}
-            onDone={() => setEnding(false)}
-          >
-            {t(role === 'worker' ? 'terms.endWorker' : 'terms.endEmployer', { name })}
-          </Question>
+          <EndingQuestion ending={ending} deal={deal} onDone={() => setEnding(null)} />
         ) : (
           actions && <View style={styles.actions}>{actions}</View>
         )
@@ -118,13 +148,13 @@ export function Terms({ deal, contact: saved }: { deal: Deal; contact: Contact }
       </TopBar>
       <Panel>
         <Text role="heading" aria-level={1} style={text.title}>
-          {t(state === 'agreed' ? 'deals.agreed' : 'terms.title')}
+          {t(deal.finishes_at ? `deals.${state}` : 'terms.title')}
         </Text>
         <Text role="status" style={text.body}>
-          {[t(`terms.${state}`, { name }), texts.deadline(deal)].filter(Boolean).join(' ')}
+          {[t(explanation, { name }), texts.deadline(deal), texts.rating(deal)].filter(Boolean).join(' ')}
         </Text>
       </Panel>
-      {state === 'agreed' && <AgreedContact deal={deal} />}
+      {deal.status === 'agreed' && <AgreedContact deal={deal} />}
       <JobCard job={terms} by={name}>
         <Changes published={published} terms={terms} />
         <SkillReasons asked={terms.job_skills} />
@@ -140,7 +170,7 @@ export function Terms({ deal, contact: saved }: { deal: Deal; contact: Contact }
           <ContactFields value={contact} onChange={setContact} problems={tried ? problems : {}} name={name} />
         </Panel>
       )}
-      {role === 'employer' && state !== 'ended' && (
+      {role === 'employer' && deal.status !== 'ended' && (
         <LinkRow
           href={{ pathname: '/profissional', params: { id: deal.worker_id, trabalho: deal.job_id } }}
           icon={User}
@@ -149,7 +179,14 @@ export function Terms({ deal, contact: saved }: { deal: Deal; contact: Contact }
         </LinkRow>
       )}
       {deal.status === 'open' && !(role === 'employer' && deadlineOf(deal)) && (
-        <Button kind="plain" label={t('terms.end')} onPress={() => setEnding(true)} />
+        <Button kind="plain" label={t('terms.end')} onPress={() => setEnding('end')} />
+      )}
+      {state === 'agreed' && (
+        <Button
+          kind="plain"
+          label={t(isPast ? 'terms.finish' : 'terms.cancel')}
+          onPress={() => setEnding(isPast ? 'finish' : 'cancel')}
+        />
       )}
     </Screen>
   );

@@ -1,4 +1,7 @@
--- Ayudas de las pruebas de empleos y de negociación.
+-- Ayudas de las pruebas de empleos, negociación y confianza. Todas empiezan sin nadie.
+
+delete from auth.users;
+delete from public.profiles;
 
 create function pg_temp.id(name text) returns uuid language sql immutable as $$ select md5(name)::uuid $$;
 
@@ -37,6 +40,56 @@ create function pg_temp.publish(
   pay_cents int default 18000
 ) returns void language sql as $$
   select public.publish_job(id, zone, starts_on, ends_on, weekdays, '08:00', '17:00', 'day', pay_cents, skills, ' Dois quartos. ');
+$$;
+
+-- Alguien que sabe pintar y tiene toda la semana libre.
+create function pg_temp.arrive(name text, full_name text) returns void language sql as $$
+  select pg_temp.sign_in(name);
+  select pg_temp.register(
+    full_name, 'guara', null, '[{"skill_id": "pintura", "level": "advanced"}]',
+    (select array_agg(day || '-' || shift) from generate_series(1, 7) as day, unnest('{morning,afternoon,night}'::text[]) as shift)
+  );
+$$;
+
+-- El acuerdo de un empleo, aunque quien pregunta no pueda verlo.
+create function pg_temp.deal(job text) returns uuid language sql stable security definer as $$
+  select id from public.negotiations where job_id = pg_temp.id(job) and finishes_at is not null;
+$$;
+
+-- Quiénes tienen avisos de un empleo, y de qué tipo.
+create function pg_temp.told(job text) returns table (who text, kind text) language sql stable security definer as $$
+  select split_part(full_name, ' ', 1), notice.kind::text
+  from public.notifications as notice join public.profiles on profiles.id = user_id
+  where job_id = pg_temp.id(job) order by 1, 2;
+$$;
+
+-- Un contratante publica un empleo y elige a un profesional. Los nombres son los de `sign_in`.
+create function pg_temp.choose(job text, employer text, worker text) returns void language sql as $$
+  select pg_temp.sign_in(employer);
+  select pg_temp.publish(pg_temp.id(job));
+  select pg_temp.sign_in(worker);
+  select public.decide(pg_temp.id(job), 'interested');
+  select pg_temp.sign_in(employer);
+  select public.choose_worker(pg_temp.id(job), pg_temp.id(worker));
+$$;
+
+-- Lo mismo, y además cierran un acuerdo con las condiciones publicadas.
+create function pg_temp.agree(job text, employer text, worker text) returns void language sql as $$
+  select pg_temp.choose(job, employer, worker);
+  select public.propose(
+    gen_random_uuid(), deals.id, starts_on, ends_on, weekdays, starts_at, ends_at, pay_unit, pay_cents, '6133334444',
+    'QE 40, casa 3'
+  ) from public.deals join public.jobs on jobs.id = job_id where job_id = pg_temp.id(job);
+  select pg_temp.sign_in(worker);
+  select public.accept_proposal(proposal_id, '61999998888') from public.deals where job_id = pg_temp.id(job);
+$$;
+
+-- Corre un trabajo acordado en el tiempo: empieza y termina tantos días después de hoy o, si es negativo, antes.
+create function pg_temp.move(job text, starts int, ends int) returns void language sql security definer as $$
+  update public.proposals set starts_on = pg_temp.today() + starts, ends_on = pg_temp.today() + ends
+  where id = (select proposal_id from public.negotiations where id = pg_temp.deal(job));
+  update public.negotiations set finishes_at = (select finishes_at from public.proposals where id = proposal_id)
+  where id = pg_temp.deal(job);
 $$;
 
 grant execute on all functions in schema pg_temp to authenticated;

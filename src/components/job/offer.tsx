@@ -16,6 +16,7 @@ export function OfferCard({ offer, headingLevel }: { offer: Offer; headingLevel?
       job={offer}
       headingLevel={headingLevel}
       by={offer.employer_name}
+      reputation={offer.reputation}
       distance={offer.km ? t('fit.distance', { km: offer.km }) : t('fit.sameZone')}
       cell={
         offer.compatible ? (

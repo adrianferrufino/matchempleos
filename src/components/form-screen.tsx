@@ -1,11 +1,11 @@
 import { useState, type PropsWithChildren } from 'react';
 import { Text } from 'react-native';
 
-import { useLanguage } from '@/i18n';
+import type { TranslationKey } from '@/i18n';
 import { text } from '@/theme';
 
 import { Button } from './button';
-import { Panel, ProblemText } from './form';
+import { Panel, ProblemText, SaveProblem } from './form';
 import { Screen } from './screen';
 import { BackButton, LanguageButton, TopBar } from './top-bar';
 
@@ -16,23 +16,27 @@ type FormScreenProps = PropsWithChildren<{
   submitLabel: string;
   /** Lo que hay que corregir antes de enviar. */
   problem?: string | null;
-  failedText?: string;
-  /** Devuelve false si no se pudo guardar. */
-  onSubmit: () => void | Promise<boolean>;
+  /** Qué decir si eso ya no se puede hacer, o si no se sabe por qué falló. */
+  gone?: TranslationKey;
+  failed?: TranslationKey;
+  /** Si no se pudo guardar, falla con el error del servidor. */
+  onSubmit: () => void | Promise<void>;
 }>;
 
 /** Pantalla con una hoja para llenar y su botón siempre a la vista. */
 export function FormScreen(props: FormScreenProps) {
-  const { title, progress, submitLabel, problem, failedText, onSubmit, children } = props;
-  const { t } = useLanguage();
+  const { title, progress, submitLabel, problem, gone, failed, onSubmit, children } = props;
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
 
   const submit = async () => {
     setBusy(true);
-    setFailed(false);
-    const saved = await onSubmit();
-    setFailed(saved === false);
+    setError(null);
+    try {
+      await onSubmit();
+    } catch (cause) {
+      setError(cause as Error);
+    }
     setBusy(false);
   };
 
@@ -42,7 +46,7 @@ export function FormScreen(props: FormScreenProps) {
       title={title}
       footer={
         <>
-          <ProblemText>{problem ?? (failed ? (failedText ?? t('common.saveFailed')) : null)}</ProblemText>
+          {problem ? <ProblemText>{problem}</ProblemText> : <SaveProblem error={error} gone={gone} failed={failed} />}
           <Button label={submitLabel} busy={busy} onPress={submit} />
         </>
       }

@@ -11,7 +11,7 @@ import { TabBar } from '@/components/tab-bar';
 import { LanguageButton, TopBar } from '@/components/top-bar';
 import { useLanguage } from '@/i18n';
 import {
-  activeDeal,
+  dealOf,
   endOf,
   useAnswered,
   useDecide,
@@ -31,7 +31,7 @@ import { useJobTexts } from './texts';
 function OfferRow({ offer }: { offer: Offer }) {
   const { t } = useLanguage();
   const dealTexts = useDealTexts();
-  const deal = activeDeal(offer);
+  const deal = dealOf(offer);
   const state = () => {
     if (deal) return { label: dealTexts.title(deal), color: colors.primary };
     if (!offer.open) return { label: t(endOf(offer)), color: colors.textMuted };

@@ -23,13 +23,8 @@ function PhoneForm({ saved }: { saved: string }) {
   const [tried, setTried] = useState(false);
 
   const save = async () => {
-    try {
-      await mutateAsync(phone);
-    } catch {
-      return false;
-    }
+    await mutateAsync(phone);
     goBack('/perfil');
-    return true;
   };
   const submit = () => {
     setTried(true);

@@ -44,14 +44,9 @@ export default function PublishStepScreen() {
   const next = steps[index + 1];
   const Fields = fields[step];
   const finish = async () => {
-    try {
-      await publish.mutateAsync(toJob(draft));
-    } catch {
-      return false;
-    }
+    await publish.mutateAsync(toJob(draft));
     router.dismissTo('/trabalhos');
     router.push({ pathname: '/trabalho', params: { id: draft.id } });
-    return true;
   };
   const submit = () => {
     setTried(true);
@@ -65,7 +60,8 @@ export default function PublishStepScreen() {
       title={t(`steps.${step}`)}
       progress={t('common.step', { current: index + 1, total: steps.length })}
       submitLabel={t(next ? 'common.continue' : 'publish.submit')}
-      failedText={t('publish.failed')}
+      gone="publish.past"
+      failed="publish.failed"
       onSubmit={submit}
     >
       <Fields draft={draft} onChange={change} problems={tried ? checkStep(step, draft) : {}} />

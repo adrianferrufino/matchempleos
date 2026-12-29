@@ -68,6 +68,9 @@ export function useJobTexts() {
     /** El día en que pasó algo, en la hora del dispositivo. */
     day: (instant: string) =>
       new Date(instant).toLocaleDateString(locales[language], { weekday: 'short', day: 'numeric', month: 'short' }),
+    /** Lo mismo dentro de una frase: "10 de janeiro". */
+    longDay: (instant: string) =>
+      new Date(instant).toLocaleDateString(locales[language], { day: 'numeric', month: 'long' }),
     clock: (instant: string) =>
       new Date(instant).toLocaleTimeString(locales[language], { hour: '2-digit', minute: '2-digit' }),
     zone: ({ zone_id }: Pick<Job, 'zone_id'>) => zones.find(({ id }) => id === zone_id)?.name ?? '',
